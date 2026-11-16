@@ -58,10 +58,18 @@ export default async function LocaleLayout({
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${ibmPlexArabic.variable} ${cairo.variable}`}
     >
+      <head>
+        <meta name="theme-color" content="#120826" />
+        <meta name="color-scheme" content="light" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+      </head>
       <body className="flex min-h-screen flex-col bg-white text-[#1A0B33] antialiased selection:bg-[#7C3AED] selection:text-white">
         <NextIntlClientProvider messages={messages}>
           <Navbar />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="flex-1 overflow-x-clip">
             {children}
           </main>
           <Footer />

@@ -3,26 +3,21 @@
 import { useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ShieldCheck, Sparkles, Cpu } from "lucide-react";
+import { ArrowRight, Sparkles, Cpu } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { TiltCard } from "@/components/ui/motion-primitives";
 import type {
   ImpactGalleryItem,
   SelectedProject,
   SupportedLocale,
-  VerifiedTestimonial,
 } from "@/types";
 
 type ImpactFanShowcaseProps = {
   locale: SupportedLocale;
   title: string;
   description: string;
-  noTestimonialsTitle: string;
-  noTestimonialsBody: string;
-  shareFeedbackCta: string;
   galleryItems: ImpactGalleryItem[];
   projects: SelectedProject[];
-  testimonials: VerifiedTestimonial[];
 };
 
 const FAN_ANGLES = [-4.5, -1.5, 1.5, 4.5];
@@ -37,18 +32,12 @@ export function ImpactFanShowcase({
   locale,
   title,
   description,
-  noTestimonialsTitle,
-  noTestimonialsBody,
-  shareFeedbackCta,
   galleryItems,
   projects,
-  testimonials,
 }: ImpactFanShowcaseProps) {
   const isAr = locale === "ar";
   const prefersReducedMotion = useReducedMotion();
   const [focusedProject, setFocusedProject] = useState<string | null>(null);
-
-  const liveTestimonials = testimonials.filter((t) => t.verified);
 
   return (
     <section className="bg-editorial-dark-grid overflow-hidden border-y-[3px] border-[#1A0B33] py-20 text-white sm:py-28">
@@ -236,54 +225,6 @@ export function ImpactFanShowcase({
           ))}
         </div>
 
-        {/* Verified Testimonials Policy / Quotes */}
-        {liveTestimonials.length > 0 ? (
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {liveTestimonials.map((testimonial) => (
-              <blockquote
-                key={testimonial.id}
-                className="rounded-2xl border border-slate-800 bg-[#1A0B33] p-6"
-              >
-                <p className="text-sm leading-relaxed text-slate-200">
-                  &ldquo;{testimonial.quote[locale]}&rdquo;
-                </p>
-                <footer className="mt-4 text-xs text-slate-400">
-                  <strong className="text-white">
-                    {testimonial.authorName[locale]}
-                  </strong>{" "}
-                  — {testimonial.authorRole[locale]}
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-[24px] border border-slate-800 bg-[#221245]/90 p-6 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3">
-              <ShieldCheck
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#C4B5FD]"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-sm font-black text-white">
-                  {noTestimonialsTitle}
-                </p>
-                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
-                  {noTestimonialsBody}
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/contact?type=general"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-extrabold text-white transition-transform hover:-translate-y-0.5 hover:bg-violet-500"
-            >
-              <span>{shareFeedbackCta}</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        )}
       </div>
     </section>
   );

@@ -5,6 +5,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
+    "generate:assets": "node scripts/generate-assets.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -13,7 +14,7 @@
     "dotenv": "17.3.1",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.72.0",
-    "next": "16.4.2",
+    "next": "^16.4.6",
     "next-intl": "^4.15.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",

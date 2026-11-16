@@ -71,7 +71,7 @@ export function MarqueeStrip() {
     <div
       aria-hidden="true"
       dir="ltr"
-      className="relative z-20 mt-16 overflow-x-clip py-4 sm:mt-22"
+      className="relative z-20 mt-16 overflow-hidden py-4 sm:mt-22"
     >
       {/* Counter-tilted dark accent ribbon behind */}
       <div className="pointer-events-none absolute inset-x-[-24px] top-1/2 h-13 -translate-y-1/2 rotate-[1.4deg] bg-[#1A0B33]" />

@@ -10,6 +10,8 @@ type BuildPageMetadataParams = {
   description: string;
   ogType?: "website" | "article";
   publishedTime?: string;
+  image?: string;
+  keywords?: string[];
 };
 
 export function buildLocalizedMetadata({
@@ -19,6 +21,8 @@ export function buildLocalizedMetadata({
   description,
   ogType = "website",
   publishedTime,
+  image,
+  keywords,
 }: BuildPageMetadataParams): Metadata {
   const baseUrl = getSiteUrl();
   const normalizedPath = pathname === "/" ? "" : pathname;
@@ -26,9 +30,59 @@ export function buildLocalizedMetadata({
   const arUrl = `${baseUrl}/ar${normalizedPath}`;
   const enUrl = `${baseUrl}/en${normalizedPath}`;
 
+  const defaultOgImage = `${baseUrl}/images/og-image-${locale}.png`;
+  const resolvedOgImage = image
+    ? image.startsWith("http")
+      ? image
+      : `${baseUrl}${image.startsWith("/") ? "" : "/"}${image}`
+    : defaultOgImage;
+
+  const defaultKeywords =
+    locale === "ar"
+      ? [
+          "يحيى محمد",
+          "مدرب ذكاء اصطناعي",
+          "الذكاء الاصطناعي في التعليم",
+          "ورش عمل ذكاء اصطناعي",
+          "هندسة الأوامر",
+          "Prompt Engineering",
+          "أدوات الذكاء الاصطناعي للطلاب",
+          "تدريب المعلمين على الذكاء الاصطناعي",
+          "الذكاء الاصطناعي التوليدي",
+          "محاضرات ذكاء اصطناعي",
+          "تطبيقات الذكاء الاصطناعي في الجامعات",
+          "EdTech Egypt",
+        ]
+      : [
+          "Yehia Mohammed",
+          "AI in Education",
+          "Generative AI Trainer",
+          "Prompt Engineering",
+          "AI for Students",
+          "AI for Educators",
+          "AI Workshops",
+          "EdTech Trainer",
+          "Practical GenAI",
+          "Responsible AI in Education",
+          "Academic AI Literacy",
+        ];
+
   return {
     title,
     description,
+    keywords: keywords || defaultKeywords,
+    authors: [
+      {
+        name: siteConfig.personName[locale],
+        url: `${baseUrl}/${locale}/about`,
+      },
+    ],
+    creator: siteConfig.personName[locale],
+    publisher: siteConfig.personName[locale],
+    category:
+      locale === "ar"
+        ? "التعليم والذكاء الاصطناعي"
+        : "Education & Artificial Intelligence",
     metadataBase: new URL(baseUrl),
     alternates: {
       canonical: canonicalUrl,
@@ -36,6 +90,28 @@ export function buildLocalizedMetadata({
         ar: arUrl,
         en: enUrl,
         "x-default": arUrl,
+      },
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/icon.png", sizes: "180x180", type: "image/png" },
+      ],
+      apple: [
+        { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      ],
+    },
+    manifest: "/site.webmanifest",
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
       },
     },
     openGraph: {
@@ -46,12 +122,23 @@ export function buildLocalizedMetadata({
       locale: locale === "ar" ? "ar_EG" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_EG"],
       type: ogType,
+      images: [
+        {
+          url: resolvedOgImage,
+          width: 1200,
+          height: 630,
+          alt: title,
+          type: "image/png",
+        },
+      ],
       ...(publishedTime ? { publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [resolvedOgImage],
+      creator: "@yehiamohammed",
     },
   };
 }
@@ -66,6 +153,11 @@ export function buildPersonJsonLd(locale: SupportedLocale) {
     jobTitle: siteConfig.roleTitle[locale],
     description: siteConfig.supportingMessage[locale],
     url: `${baseUrl}/${locale}`,
+    image: `${baseUrl}/images/profile/yehia-hero.jpg`,
+    sameAs: [
+      `${baseUrl}/${locale}/about`,
+      `${baseUrl}/${locale}/contact`,
+    ],
     knowsAbout: [
       "Artificial Intelligence in Education",
       "Generative AI Workshops",
@@ -73,7 +165,29 @@ export function buildPersonJsonLd(locale: SupportedLocale) {
       "AI Productivity Workflows",
       "Frontend Development",
       "GenAI Product Building",
+      "Responsible Academic AI",
     ],
+  };
+}
+
+export function buildWebSiteJsonLd(locale: SupportedLocale) {
+  const baseUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.personName[locale],
+    alternateName:
+      locale === "ar"
+        ? "يحيى محمد — منصة التدريب والذكاء الاصطناعي في التعليم"
+        : "Yehia Mohammed — AI in Education Platform",
+    url: `${baseUrl}/${locale}`,
+    inLanguage: [locale, locale === "ar" ? "en" : "ar"],
+    description: siteConfig.tagline[locale],
+    publisher: {
+      "@type": "Person",
+      name: siteConfig.personName[locale],
+      url: `${baseUrl}/${locale}`,
+    },
   };
 }
 

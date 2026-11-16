@@ -19,6 +19,7 @@ import { MarqueeStrip } from "@/components/home/marquee-strip";
 import { LivePromptShowcase } from "@/components/home/live-prompt-showcase";
 import { InteractiveTimeline } from "@/components/home/interactive-timeline";
 import { ImpactFanShowcase } from "@/components/home/impact-fan-showcase";
+import { StudentFeedbackSection } from "@/components/home/student-feedback-section";
 import {
   StaggerGrid,
   StaggerItem,
@@ -43,6 +44,7 @@ import {
 import {
   buildLocalizedMetadata,
   buildPersonJsonLd,
+  buildWebSiteJsonLd,
 } from "@/lib/seo/metadata";
 import type { ResourceCategoryKey, SupportedLocale } from "@/types";
 
@@ -95,6 +97,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const programs = getTrainingPrograms(typedLocale);
   const resources = getResources(typedLocale).slice(0, 6);
   const personJsonLd = buildPersonJsonLd(typedLocale);
+  const websiteJsonLd = buildWebSiteJsonLd(typedLocale);
 
   const timelineSteps = isAr
     ? [
@@ -148,7 +151,9 @@ export default async function HomePage({ params }: HomePageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([personJsonLd, websiteJsonLd]),
+        }}
       />
 
       {/* ================= SECTION 2 & 3: KINETIC STUDIO HERO + 3D STAGE + VELOCITY MARQUEE ================= */}
@@ -507,11 +512,13 @@ export default async function HomePage({ params }: HomePageProps) {
         locale={typedLocale}
         title={tImpact("title")}
         description={tImpact("description")}
-        noTestimonialsTitle={tImpact("noTestimonialsTitle")}
-        noTestimonialsBody={tImpact("noTestimonialsBody")}
-        shareFeedbackCta={tImpact("shareFeedbackCta")}
         galleryItems={impactGalleryItems}
         projects={selectedProjects}
+      />
+
+      {/* ================= SECTION 7.5: REAL STUDENT & PARTICIPANT FEEDBACK ================= */}
+      <StudentFeedbackSection
+        locale={typedLocale}
         testimonials={verifiedTestimonials}
       />
 

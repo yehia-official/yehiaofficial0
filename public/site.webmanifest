@@ -1,0 +1,22 @@
+{
+  "name": "Yehia Mohammed — AI in Education",
+  "short_name": "Yehia Mohammed",
+  "description": "Making AI useful for learning, teaching, and education. Practical AI training, workshops, and educational resources.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#120826",
+  "theme_color": "#7C3AED",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

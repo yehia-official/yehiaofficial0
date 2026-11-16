@@ -103,6 +103,10 @@ export type VerifiedTestimonial = {
   authorName: Record<SupportedLocale, string>;
   authorRole: Record<SupportedLocale, string>;
   organization?: Record<SupportedLocale, string>;
+  imagePath?: string;
+  badge?: Record<SupportedLocale, string>;
+  source?: "linkedin" | "chat" | "workshop";
+  tag?: "bootcamp" | "university" | "school" | "general";
 };
 
 export type SelectedProject = {
