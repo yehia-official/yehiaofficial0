@@ -1,0 +1,305 @@
+{
+  "metadata": {
+    "siteTitle": "Yehia Mohammed — AI in Education Trainer",
+    "siteDescription": "Making AI useful for learning, teaching, and education. Practical AI training, workshops, and educational resources for students, educators, and institutions.",
+    "homeTitle": "Yehia Mohammed | AI in Education Trainer",
+    "studentsTitle": "AI for Students — Practical & Ethical Study Workflows | Yehia Mohammed",
+    "studentsDescription": "Learn how to use AI responsibly for university comprehension, active recall, research organization, and academic productivity.",
+    "educatorsTitle": "AI Training for Educators & Faculty | Yehia Mohammed",
+    "educatorsDescription": "Practical AI workshops and workflows for teachers, instructors, and university faculty on lesson planning, rubrics, and classroom AI literacy.",
+    "institutionsTitle": "Institutional AI Training & Partnerships | Yehia Mohammed",
+    "institutionsDescription": "Customized AI workshops, student bootcamps, and faculty development programs for universities, schools, academies, and training centers.",
+    "trainingTitle": "AI Training Programs & Workshops | Yehia Mohammed",
+    "trainingDescription": "Explore customizable hands-on workshops on Generative AI, Prompt Engineering, AI for University Life, and Educator Enablement.",
+    "resourcesTitle": "Educational AI Resources & Practical Guides | Yehia Mohammed",
+    "resourcesDescription": "Free guides, prompting frameworks, and responsible AI workflows for students and educators.",
+    "aboutTitle": "About Yehia Mohammed — AI in Education Trainer",
+    "aboutDescription": "Discover Yehia Mohammed's journey combining software development, GenAI product building, and practical AI education.",
+    "contactTitle": "Contact & Training Inquiries | Yehia Mohammed",
+    "contactDescription": "Get in touch with Yehia Mohammed for AI workshops, institutional partnerships, speaking invitations, and educational collaborations."
+  },
+  "nav": {
+    "home": "Home",
+    "students": "Students",
+    "educators": "Educators",
+    "institutions": "Institutions",
+    "training": "Training",
+    "resources": "Resources",
+    "about": "About",
+    "contact": "Contact",
+    "cta": "Let's Work Together",
+    "switchToAr": "العربية",
+    "switchToEn": "English",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "skipToContent": "Skip to main content",
+    "languageLabel": "Switch language"
+  },
+  "hero": {
+    "eyebrow": "AI IN EDUCATION",
+    "heading": "Making AI useful for learning and teaching.",
+    "description": "I'm Yehia Mohammed, an AI in Education Trainer. I help students, educators, and institutions understand AI and apply it through practical learning experiences.",
+    "primaryCta": "Explore Training",
+    "secondaryCta": "About Me",
+    "supportingBadges": [
+      "Generative AI Education",
+      "AI Workflows & Productivity",
+      "Responsible Academic Practice"
+    ],
+    "portraitSlotLabel": "Personal Portrait Slot",
+    "portraitCaption": "Yehia Mohammed — AI in Education Trainer",
+    "portraitHint": "Ready for authentic portrait photograph"
+  },
+  "socialProof": {
+    "verifiedLabel": "Verified Impact",
+    "pillarsLabel": "Core Focus Areas",
+    "transparencyNote": "Quantitative reach metrics are published only once formally verified.",
+    "pillars": {
+      "p1Title": "Students",
+      "p1Desc": "Ethical comprehension, active recall & research habits",
+      "p2Title": "Educators",
+      "p2Desc": "Lesson co-design, rubrics & classroom AI literacy",
+      "p3Title": "Institutions",
+      "p3Desc": "Customized campus bootcamps & faculty workshops",
+      "p4Title": "Applied GenAI",
+      "p4Desc": "Built on real software & product engineering"
+    }
+  },
+  "audience": {
+    "eyebrow": "WHO THIS PLATFORM SERVES",
+    "title": "AI for Everyone in Education.",
+    "description": "Different roles. Different needs. One mission: making AI useful.",
+    "students": {
+      "tag": "For Students",
+      "title": "For Students",
+      "description": "Study smarter, research better, and build practical AI skills.",
+      "cta": "Explore Student Learning"
+    },
+    "educators": {
+      "tag": "For Educators",
+      "title": "For Educators",
+      "description": "Discover how AI can improve teaching, content creation, and learning experiences.",
+      "cta": "Explore Educator Training"
+    },
+    "institutions": {
+      "tag": "For Institutions",
+      "title": "For Institutions",
+      "description": "Bring practical AI training and educational transformation to your organization.",
+      "cta": "Explore Partnerships"
+    }
+  },
+  "training": {
+    "eyebrow": "TRAINING PROGRAMS",
+    "homeTitle": "Learn AI by Doing.",
+    "homeDescription": "Practical workshops and training programs built around real tools, real use cases, and real outcomes.",
+    "viewAll": "View All Programs",
+    "viewDetails": "View Details",
+    "conceptBadge": "Customizable Program Concept",
+    "conceptNotice": "Programs below represent adaptable workshop designs tailored per cohort or institution—not open-seat pre-scheduled commercial courses.",
+    "audienceLabel": "Target Audience",
+    "levelLabel": "Level",
+    "durationLabel": "Format & Duration",
+    "deliveryLabel": "Delivery",
+    "outcomesTitle": "Key Learning Outcomes",
+    "topicsTitle": "Workshop Modules & Topics",
+    "idealForTitle": "Ideal For",
+    "inquireCta": "Request This Workshop",
+    "institutionalCta": "Customize for Your Institution",
+    "backToPrograms": "Back to Training Programs",
+    "relatedPrograms": "Related Training Programs",
+    "filterByCategory": "Filter programs by focus area"
+  },
+  "resources": {
+    "eyebrow": "FREE LEARNING LIBRARY",
+    "homeTitle": "Learn Something New.",
+    "homeDescription": "Practical guides, prompting frameworks, and ethical workflows designed for real classrooms and study desks.",
+    "exploreAll": "Explore All Resources",
+    "readArticle": "Read Guide",
+    "readingTime": "{minutes} min read",
+    "searchPlaceholder": "Search guides by topic, keyword, or workflow...",
+    "searchLabel": "Search educational resources",
+    "noResultsTitle": "No matching guides found",
+    "noResultsDescription": "Try clearing your search query or switching to another resource category.",
+    "resetFilters": "Reset Filters",
+    "backToResources": "Back to Resources",
+    "keyTakeaways": "Key Takeaways",
+    "copyPrompt": "Copy Prompt",
+    "copiedPrompt": "Copied",
+    "shareGuide": "Share Guide",
+    "linkCopied": "Link copied to clipboard",
+    "relatedResources": "Related Guides",
+    "editorialBadge": "Platform Educational Guide"
+  },
+  "impact": {
+    "eyebrow": "EXPERIENCE & IMPACT",
+    "title": "Beyond Learning. Real Impact.",
+    "description": "Workshops, student community initiatives, speaking sessions, and practical educational building—documented transparently.",
+    "galleryBadge": "Photo Slot — Awaiting Real Event Upload",
+    "galleryNotice": "Reserved exclusively for authentic workshop and campus photographs—never stock stand-ins.",
+    "testimonialsTitle": "Participant & Partner Feedback",
+    "noTestimonialsTitle": "Verified Testimonials Only",
+    "noTestimonialsBody": "We never publish fictional quotes or unverified organization logos. Authentic testimonials from workshop participants and institutional partners appear here once verified with explicit permission.",
+    "shareFeedbackCta": "Attended a session? Share feedback"
+  },
+  "aboutPreview": {
+    "eyebrow": "ABOUT YEHIA",
+    "title": "Technology Meets Education.",
+    "description": "I come from a background in software development and AI product building. My focus is making AI accessible and practical, helping people move beyond simply knowing about AI to actually using it.",
+    "highlights": {
+      "h1": "AI in Education",
+      "h2": "Software Development",
+      "h3": "GenAI Products",
+      "h4": "Educational Communities"
+    },
+    "cta": "Discover My Journey"
+  },
+  "finalCta": {
+    "eyebrow": "COLLABORATE",
+    "title": "Let's Make AI Part of Better Education.",
+    "description": "Whether you're a student, educator, or educational institution, let's explore how AI can make a meaningful difference.",
+    "primaryCta": "Let's Work Together",
+    "secondaryCta": "Get in Touch"
+  },
+  "aboutPage": {
+    "projectsEyebrow": "SELECTED BUILDING WORK",
+    "projectsTitle": "Selected Projects & GenAI Explorations",
+    "projectsSubtitle": "Practical tools and workflows built around learning, active recall, and AI curation.",
+    "communitiesEyebrow": "COMMUNITIES & INITIATIVES",
+    "communitiesTitle": "Learning Alongside Communities",
+    "collaborateTitle": "Interested in Organizing a Workshop or Collaborating?",
+    "collaborateDescription": "Let's design a practical learning experience tailored to your students, faculty, or community."
+  },
+  "contact": {
+    "eyebrow": "CONTACT & INQUIRIES",
+    "title": "Let's Discuss Your Training or Collaboration.",
+    "subtitle": "Reach out for workshops, speaking invitations, institutional training programs, or educational collaborations.",
+    "channelsTitle": "Ways We Can Collaborate",
+    "channels": {
+      "general": {
+        "title": "General Inquiries",
+        "desc": "Questions about educational content, feedback on guides, or community questions."
+      },
+      "training": {
+        "title": "Training & Workshops",
+        "desc": "Hands-on Generative AI, Prompt Engineering, or Educator Enablement sessions."
+      },
+      "speaking": {
+        "title": "Speaking Opportunities",
+        "desc": "University talks, panel discussions, student community events, and educational seminars."
+      },
+      "partnership": {
+        "title": "Institutional Partnerships",
+        "desc": "Multi-session student bootcamps or faculty training programs tailored to your organization."
+      },
+      "collaboration": {
+        "title": "GenAI & EdTech Collaboration",
+        "desc": "Co-building practical educational tools, curricula, or community initiatives."
+      }
+    },
+    "institutionSwitchPrompt": "Representing a university, school, or training center?",
+    "institutionSwitchCta": "Use the Detailed Institutional Form",
+    "emailConfigNoticeTitle": "Email Dispatch Status",
+    "emailConfigMissingBody": "Inquiries are securely validated and stored in the platform database. Outbound email notifications via Resend are currently awaiting RESEND_API_KEY and CONTACT_EMAIL environment configuration.",
+    "emailConfigReadyBody": "Inquiries are validated on the server, saved securely, and forwarded via Resend email notifications.",
+    "form": {
+      "title": "Send a Direct Message",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Your full name",
+      "email": "Email Address",
+      "emailPlaceholder": "you@example.com",
+      "inquiryType": "Inquiry Type",
+      "types": {
+        "training": "Training Inquiry / Workshop Request",
+        "partnership": "Institutional Partnership",
+        "speaking": "Speaking Opportunity",
+        "collaboration": "Educational Collaboration",
+        "general": "General Inquiry"
+      },
+      "message": "Message & Context",
+      "messagePlaceholder": "Tell me about your audience, goals, or how we can collaborate...",
+      "submit": "Send Inquiry",
+      "submitting": "Sending securely...",
+      "successTitle": "Inquiry Received & Recorded",
+      "successSavedWithEmail": "Thank you! Your inquiry (Ref: {ref}) has been saved and an email notification was dispatched.",
+      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) has been securely saved in our database. Note: Outbound email notifications (Resend) are not configured yet, so no email was sent.",
+      "sendAnother": "Submit Another Inquiry"
+    }
+  },
+  "institutionForm": {
+    "eyebrow": "INSTITUTIONAL INQUIRY",
+    "title": "Request a Customized Training Proposal",
+    "subtitle": "Share details about your organization and learners so we can propose a practical, tailored format.",
+    "institutionName": "Institution / Organization Name",
+    "institutionNamePlaceholder": "e.g., Faculty of Engineering / Modern Academy",
+    "contactPerson": "Contact Person & Role",
+    "contactPersonPlaceholder": "Name and academic/administrative title",
+    "email": "Professional Email",
+    "emailPlaceholder": "name@institution.edu",
+    "institutionType": "Institution Type",
+    "types": {
+      "university": "University / College Faculty",
+      "school": "K–12 / International School",
+      "academy": "Educational Academy / EdTech",
+      "training_center": "Training Center / Non-Profit Initiative",
+      "student_org": "Campus Student Organization"
+    },
+    "targetAudience": "Target Audience",
+    "audiences": {
+      "students": "Students",
+      "faculty": "Teachers / University Faculty",
+      "mixed": "Both Students & Educators",
+      "staff": "Academic & Administrative Teams"
+    },
+    "participants": "Estimated Number of Participants",
+    "participantsPlaceholder": "e.g., 25 faculty members or 80 students",
+    "interests": "Training Interests (Select one or more)",
+    "delivery": "Preferred Delivery Method",
+    "deliveries": {
+      "in_person": "In-Person / On-Campus",
+      "online": "Live Interactive Online",
+      "hybrid": "Hybrid Series",
+      "flexible": "Flexible / Open to Recommendation"
+    },
+    "preferredDate": "Preferred Timeframe or Date (Optional)",
+    "preferredDatePlaceholder": "e.g., Next semester / November 2026",
+    "requirements": "Learning Goals & Additional Requirements",
+    "requirementsPlaceholder": "Describe participant background, key objectives, language preference (Arabic/English), or specific challenges...",
+    "submit": "Submit Institutional Inquiry",
+    "submitting": "Submitting inquiry...",
+    "successTitle": "Institutional Inquiry Recorded",
+    "successSavedWithEmail": "Your partnership request (Ref: {ref}) has been recorded and forwarded via email.",
+    "successSavedNoEmail": "Your partnership request (Ref: {ref}) has been securely recorded in our database. Note: Resend email delivery is not configured in environment variables yet—no outbound email was sent.",
+    "resetButton": "Submit Another Request"
+  },
+  "validation": {
+    "nameMin": "Please enter your full name (at least 2 characters).",
+    "emailInvalid": "Please enter a valid email address.",
+    "inquiryTypeRequired": "Please select an inquiry type.",
+    "messageMin": "Please share a clear message (at least 20 characters).",
+    "institutionMin": "Please enter the institution or organization name.",
+    "contactPersonMin": "Please enter the contact person's name.",
+    "participantsMin": "Please estimate the number of participants.",
+    "interestsMin": "Please select at least one training area of interest.",
+    "rateLimited": "Too many inquiries were submitted recently. Please wait a few minutes and try again.",
+    "spamDetected": "Submission rejected by automated spam check.",
+    "serverError": "We could not record your inquiry right now. Please try again shortly."
+  },
+  "footer": {
+    "mission": "Helping students, educators, and institutions move from simply hearing about AI to using it thoughtfully, ethically, and practically.",
+    "navigationHeading": "Platform",
+    "audiencesHeading": "Audiences",
+    "connectHeading": "Connect & Details",
+    "emailPending": "Direct email: configured via Contact Form",
+    "socialPending": "Pending official URL",
+    "directContactCta": "Open Contact Form",
+    "rights": "© {year} Yehia Mohammed. All rights reserved.",
+    "builtNote": "AI in Education Trainer — Practical Learning Experiences."
+  },
+  "common": {
+    "faqEyebrow": "FREQUENTLY ASKED QUESTIONS",
+    "faqTitle": "Common Questions",
+    "notFoundTitle": "Page Not Found",
+    "notFoundDescription": "The page you are looking for does not exist or may have moved.",
+    "backHome": "Return to Homepage"
+  }
+}

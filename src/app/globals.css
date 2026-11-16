@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+@theme {
+  /* ============================================================
+     YEHIA MOHAMMED — BRAND IDENTITY TOKENS
+     Sampled directly from the official brand gradient artwork:
+     deep blackened violet -> royal violet -> magenta/plum bloom
+     ============================================================ */
+
+  --color-navy: #221245;
+  --color-deep-dark: #120826;
+  --color-off-white: #F7F3FC;
+  --color-pure-white: #FFFFFF;
+
+  /* Primary brand accents */
+  --color-electric-blue: #7C3AED;
+  --color-soft-blue: #C4B5FD;
+  --color-slate-muted: #7A6A96;
+  --color-border-subtle: #E7DFF4;
+
+  /* Signature brand gradient stops */
+  --color-brand-void: #0D0620;
+  --color-brand-deep: #1B0E3B;
+  --color-brand-violet: #3B1A78;
+  --color-brand-iris: #7C3AED;
+  --color-brand-magenta: #B02C8F;
+  --color-brand-rose: #E0559B;
+
+  /* Purple-tinted neutral ramp (replaces cool grey) */
+  --color-slate-50: #F8F6FC;
+  --color-slate-100: #F1ECF9;
+  --color-slate-200: #E4DBF3;
+  --color-slate-300: #CABCE4;
+  --color-slate-400: #A392BF;
+  --color-slate-500: #7E6D9C;
+  --color-slate-600: #665681;
+  --color-slate-700: #4C3D63;
+  --color-slate-800: #2D2049;
+  --color-slate-900: #1B1032;
+  --color-slate-950: #100826;
+
+  /* Warm rose / magenta ramp — echoes the bloom in the brand art */
+  --color-rose-50: #FDF2F8;
+  --color-rose-100: #FCE7F3;
+  --color-rose-200: #FBCFE8;
+  --color-rose-300: #F9A8D4;
+  --color-rose-400: #F472B6;
+  --color-rose-500: #EC4899;
+  --color-rose-600: #DB2777;
+  --color-rose-700: #BE185D;
+  --color-rose-900: #831843;
+  --color-rose-950: #4A0D2B;
+
+  --font-sans-en: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans-ar: var(--font-cairo), var(--font-ibm-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-reading-ar: var(--font-ibm-plex-arabic), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[dir="ltr"] body {
+    font-family: var(--font-sans-en);
+  }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-sans-ar);
+  }
+
+  html[dir="rtl"] .prose-reading {
+    font-family: var(--font-reading-ar);
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #1A0B33;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid #7C3AED;
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+/* ============================================================
+   BRAND AURORA — reproduces the official identity artwork:
+   blackened violet corner, royal violet field, magenta bloom
+   ============================================================ */
+.bg-brand-aurora {
+  background-color: #120826;
+  background-image:
+    radial-gradient(115% 95% at 8% 108%, rgba(224, 85, 155, 0.52) 0%, rgba(176, 44, 143, 0.26) 28%, rgba(59, 26, 120, 0) 62%),
+    radial-gradient(105% 90% at 92% 10%, rgba(124, 58, 237, 0.46) 0%, rgba(59, 26, 120, 0.16) 38%, rgba(18, 8, 38, 0) 72%),
+    radial-gradient(140% 120% at 50% 50%, rgba(43, 18, 92, 0.95) 0%, #150B2C 58%, #0D0620 100%);
+}
+
+.bg-brand-aurora-soft {
+  background-color: #150B2C;
+  background-image:
+    radial-gradient(110% 100% at 6% 100%, rgba(224, 85, 155, 0.36) 0%, rgba(176, 44, 143, 0.12) 32%, rgba(59, 26, 120, 0) 64%),
+    radial-gradient(100% 95% at 92% 8%, rgba(124, 58, 237, 0.32) 0%, rgba(59, 26, 120, 0.1) 42%, rgba(18, 8, 38, 0) 76%);
+}
+
+/* Studio grid-paper backgrounds */
+.bg-grid-paper {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(rgba(26, 11, 51, 0.055) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(26, 11, 51, 0.055) 1.5px, transparent 1.5px);
+  background-size: 76px 76px;
+  background-position: center top;
+}
+
+.bg-grid-paper-soft {
+  background-color: #F7F3FC;
+  background-image:
+    linear-gradient(rgba(26, 11, 51, 0.05) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(26, 11, 51, 0.05) 1.5px, transparent 1.5px);
+  background-size: 76px 76px;
+  background-position: center top;
+}
+
+.bg-editorial-dark-grid {
+  background-color: #120826;
+  background-image:
+    radial-gradient(circle at 82% 14%, rgba(176, 44, 143, 0.3) 0%, transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(124, 58, 237, 0.26) 0%, transparent 52%),
+    linear-gradient(rgba(196, 181, 253, 0.07) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(196, 181, 253, 0.07) 1.5px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 76px 76px, 76px 76px;
+  background-position: center top;
+}
+
+.bg-editorial-navy {
+  background-color: #221245;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(124, 58, 237, 0.3) 0%, transparent 52%),
+    radial-gradient(circle at 90% 100%, rgba(224, 85, 155, 0.22) 0%, transparent 55%),
+    linear-gradient(rgba(196, 181, 253, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196, 181, 253, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* Halftone dot patterns */
+.halftone-blue {
+  background-image: radial-gradient(rgba(124, 58, 237, 0.45) 1.25px, transparent 1.45px);
+  background-size: 7px 7px;
+}
+
+.halftone-white {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.26) 1.25px, transparent 1.45px);
+  background-size: 8px 8px;
+}
+
+/* Signature Eyebrow Tag ("• AI IN EDUCATION") */
+.eyebrow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #7C3AED;
+  text-transform: uppercase;
+  direction: ltr;
+}
+
+.eyebrow-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #B02C8F;
+}
+
+.eyebrow-tag-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #C4B5FD;
+  text-transform: uppercase;
+  direction: ltr;
+}
+
+.eyebrow-tag-light::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #E0559B;
+}
+
+/* Poster Boxed Word Highlight */
+.word-box {
+  background-image: linear-gradient(135deg, #7C3AED 0%, #B02C8F 100%);
+  color: #FFFFFF;
+  padding: 0.04em 0.42em 0.16em;
+  display: inline-block;
+  line-height: 1.28;
+  border-radius: 10px;
+}
+
+/* Tactile Neo-Editorial Shadow Cards */
+.neo-card {
+  background-color: #FFFFFF;
+  border: 2px solid #1A0B33;
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 #1A0B33;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.neo-card:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: 9px 9px 0 #7C3AED;
+}
+
+.neo-btn-blue {
+  background-image: linear-gradient(135deg, #7C3AED 0%, #B02C8F 100%);
+  color: #FFFFFF;
+  border: 2px solid #1A0B33;
+  box-shadow: 4px 4px 0 #1A0B33;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.neo-btn-blue:hover {
+  filter: brightness(1.1);
+  transform: translate(-1px, -2px);
+  box-shadow: 6px 6px 0 #B02C8F;
+}
+
+.neo-btn-ghost {
+  background-color: #FFFFFF;
+  color: #1A0B33;
+  border: 2px solid #1A0B33;
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.neo-btn-ghost:hover {
+  background-color: #1A0B33;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.neo-btn-ghost-dark {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.neo-btn-ghost-dark:hover {
+  background-color: #FFFFFF;
+  color: #1A0B33;
+  transform: translateY(-2px);
+}
+
+/* Outlined giant stroke numbers */
+.stroke-num {
+  color: transparent;
+  -webkit-text-stroke: 2px #D9CDEE;
+  transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease, transform 0.3s ease;
+}
+
+.group:hover .stroke-num {
+  color: #B02C8F;
+  -webkit-text-stroke-color: #B02C8F;
+  transform: scale(1.05);
+}
+
+/* Floating Bobbing Cards */
+@keyframes float-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-bob 5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-bob 5.4s ease-in-out -2.6s infinite;
+}
+
+/* Marquee Strip */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
