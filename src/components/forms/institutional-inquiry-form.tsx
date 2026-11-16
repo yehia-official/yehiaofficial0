@@ -134,7 +134,6 @@ export function InstitutionalInquiryForm({
       if (
         !response.ok ||
         !data.ok ||
-        !data.savedToDatabase ||
         !data.referenceCode
       ) {
         setErrorMessage(

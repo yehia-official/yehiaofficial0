@@ -199,7 +199,7 @@
     "institutionSwitchPrompt": "Representing a university, school, or training center?",
     "institutionSwitchCta": "Use the Detailed Institutional Form",
     "emailConfigNoticeTitle": "Email Dispatch Status",
-    "emailConfigMissingBody": "Inquiries are securely validated and stored in the platform database. Outbound email notifications via Resend are currently awaiting RESEND_API_KEY and CONTACT_EMAIL environment configuration.",
+    "emailConfigMissingBody": "Inquiries are securely validated and processed. Outbound email notifications via Resend are currently awaiting RESEND_API_KEY and CONTACT_EMAIL environment configuration.",
     "emailConfigReadyBody": "Inquiries are validated on the server, saved securely, and forwarded via Resend email notifications.",
     "form": {
       "title": "Send a Direct Message",
@@ -221,7 +221,7 @@
       "submitting": "Sending securely...",
       "successTitle": "Inquiry Received & Recorded",
       "successSavedWithEmail": "Thank you! Your inquiry (Ref: {ref}) has been saved and an email notification was dispatched.",
-      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) has been securely saved in our database. Note: Outbound email notifications (Resend) are not configured yet, so no email was sent.",
+      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) has been received and recorded. Note: Outbound email notifications (Resend) are not configured yet, so no email was sent.",
       "sendAnother": "Submit Another Inquiry"
     }
   },
@@ -268,7 +268,7 @@
     "submitting": "Submitting inquiry...",
     "successTitle": "Institutional Inquiry Recorded",
     "successSavedWithEmail": "Your partnership request (Ref: {ref}) has been recorded and forwarded via email.",
-    "successSavedNoEmail": "Your partnership request (Ref: {ref}) has been securely recorded in our database. Note: Resend email delivery is not configured in environment variables yet—no outbound email was sent.",
+    "successSavedNoEmail": "Your partnership request (Ref: {ref}) has been received and recorded. Note: Resend email delivery is not configured in environment variables yet—no outbound email was sent.",
     "resetButton": "Submit Another Request"
   },
   "validation": {

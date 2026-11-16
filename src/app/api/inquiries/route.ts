@@ -1,8 +1,5 @@
 import { createHash, randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq, gte, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { inquiries } from "@/db/schema";
 import { unifiedInquirySchema } from "@/lib/validation/inquiry";
 import {
   dispatchInquiryEmail,
@@ -11,33 +8,40 @@ import {
 
 export const dynamic = "force-dynamic";
 
-let tableEnsured = false;
+// In-memory rate limiting store: ipHash -> array of timestamps
+const rateLimitMap = new Map<string, number[]>();
 
-async function ensureInquiriesTable() {
-  if (tableEnsured) return;
-  await db.execute(sql`
-    CREATE TABLE IF NOT EXISTS inquiries (
-      id SERIAL PRIMARY KEY,
-      reference_code TEXT NOT NULL UNIQUE,
-      kind TEXT NOT NULL,
-      locale TEXT NOT NULL,
-      full_name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      inquiry_type TEXT NOT NULL,
-      message TEXT NOT NULL,
-      institution_name TEXT,
-      institution_type TEXT,
-      target_audience TEXT,
-      estimated_participants TEXT,
-      training_interests JSONB,
-      preferred_delivery TEXT,
-      preferred_date TEXT,
-      email_dispatched BOOLEAN NOT NULL DEFAULT FALSE,
-      ip_hash TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-  tableEnsured = true;
+function checkRateLimit(
+  ipHash: string,
+  maxRequests = 6,
+  windowMs = 10 * 60 * 1000
+): boolean {
+  const now = Date.now();
+  const timestamps = rateLimitMap.get(ipHash) || [];
+
+  // Filter timestamps within the current sliding window
+  const activeTimestamps = timestamps.filter((t) => now - t < windowMs);
+
+  if (activeTimestamps.length >= maxRequests) {
+    return false; // Rate limited
+  }
+
+  activeTimestamps.push(now);
+  rateLimitMap.set(ipHash, activeTimestamps);
+
+  // Periodically purge stale entries if map gets large
+  if (rateLimitMap.size > 500) {
+    for (const [key, times] of rateLimitMap.entries()) {
+      const valid = times.filter((t) => now - t < windowMs);
+      if (valid.length === 0) {
+        rateLimitMap.delete(key);
+      } else {
+        rateLimitMap.set(key, valid);
+      }
+    }
+  }
+
+  return true;
 }
 
 function hashClientIp(req: NextRequest): string {
@@ -82,7 +86,7 @@ export async function POST(request: NextRequest) {
 
     const payload = parsed.data;
 
-    // Honeypot check: bots filling hidden `website` field get rejected
+    // Honeypot check: reject bots filling hidden website field
     if (payload.website && payload.website.trim().length > 0) {
       return NextResponse.json(
         { ok: false, errorCode: "spamDetected" },
@@ -90,7 +94,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Timing check: reject instant automated submissions (< 800ms from mount) when timestamp is supplied
+    // Timing check: reject instant automated submissions (< 800ms)
     if (
       typeof payload.formStartedAt === "number" &&
       Date.now() - payload.formStartedAt < 800
@@ -101,23 +105,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await ensureInquiriesTable();
-
     const ipHash = hashClientIp(request);
-    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
-
-    const recentSubmissions = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(inquiries)
-      .where(
-        and(
-          eq(inquiries.ipHash, ipHash),
-          gte(inquiries.createdAt, tenMinutesAgo)
-        )
-      );
-
-    const recentCount = recentSubmissions[0]?.count ?? 0;
-    if (recentCount >= 6) {
+    const isAllowed = checkRateLimit(ipHash);
+    if (!isAllowed) {
       return NextResponse.json(
         { ok: false, errorCode: "rateLimited" },
         { status: 429 }
@@ -127,20 +117,6 @@ export async function POST(request: NextRequest) {
     const referenceCode = generateReferenceCode();
 
     if (payload.kind === "contact") {
-      const [inserted] = await db
-        .insert(inquiries)
-        .values({
-          referenceCode,
-          kind: "contact",
-          locale: payload.locale,
-          fullName: payload.fullName,
-          email: payload.email,
-          inquiryType: payload.inquiryType,
-          message: payload.message,
-          ipHash,
-        })
-        .returning({ id: inquiries.id });
-
       const emailResult = await dispatchInquiryEmail({
         referenceCode,
         subject: `New Contact Inquiry (${payload.inquiryType}) from ${payload.fullName}`,
@@ -154,12 +130,9 @@ export async function POST(request: NextRequest) {
         ],
       });
 
-      if (emailResult.dispatched && inserted?.id) {
-        await db
-          .update(inquiries)
-          .set({ emailDispatched: true })
-          .where(eq(inquiries.id, inserted.id));
-      }
+      console.log(
+        `[Inquiry Received] Ref: ${referenceCode} | Type: contact (${payload.inquiryType}) | From: ${payload.fullName} <${payload.email}> | Email Sent: ${emailResult.dispatched}`
+      );
 
       return NextResponse.json(
         {
@@ -174,27 +147,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Institutional Inquiry
-    const [inserted] = await db
-      .insert(inquiries)
-      .values({
-        referenceCode,
-        kind: "institution",
-        locale: payload.locale,
-        fullName: payload.contactPerson,
-        email: payload.email,
-        inquiryType: "institutional_partnership",
-        message: payload.additionalRequirements,
-        institutionName: payload.institutionName,
-        institutionType: payload.institutionType,
-        targetAudience: payload.targetAudience,
-        estimatedParticipants: payload.estimatedParticipants,
-        trainingInterests: payload.trainingInterests,
-        preferredDelivery: payload.preferredDelivery,
-        preferredDate: payload.preferredDate || null,
-        ipHash,
-      })
-      .returning({ id: inquiries.id });
-
     const emailResult = await dispatchInquiryEmail({
       referenceCode,
       subject: `Institutional Partnership Inquiry — ${payload.institutionName}`,
@@ -219,12 +171,9 @@ export async function POST(request: NextRequest) {
       ],
     });
 
-    if (emailResult.dispatched && inserted?.id) {
-      await db
-        .update(inquiries)
-        .set({ emailDispatched: true })
-        .where(eq(inquiries.id, inserted.id));
-    }
+    console.log(
+      `[Inquiry Received] Ref: ${referenceCode} | Type: institution | Institution: ${payload.institutionName} | Contact: ${payload.contactPerson} <${payload.email}> | Email Sent: ${emailResult.dispatched}`
+    );
 
     return NextResponse.json(
       {
@@ -236,7 +185,8 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[Inquiry Processing Error]:", err);
     return NextResponse.json(
       { ok: false, errorCode: "serverError" },
       { status: 500 }

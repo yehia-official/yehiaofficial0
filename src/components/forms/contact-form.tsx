@@ -114,7 +114,7 @@ export function ContactForm({
         errorCode?: string;
       } = await response.json();
 
-      if (!response.ok || !data.ok || !data.savedToDatabase || !data.referenceCode) {
+      if (!response.ok || !data.ok || !data.referenceCode) {
         setErrorMessage(translateValidationCode(data.errorCode || "serverError"));
         return;
       }
