@@ -16,6 +16,7 @@ import type { SupportedLocale } from "@/types";
 type InstitutionalInquiryFormProps = {
   availablePrograms: Array<{ slug: string; title: string }>;
   emailConfigured: boolean;
+  storageConfigured: boolean;
 };
 
 type SubmissionResult = {
@@ -26,6 +27,7 @@ type SubmissionResult = {
 export function InstitutionalInquiryForm({
   availablePrograms,
   emailConfigured,
+  storageConfigured,
 }: InstitutionalInquiryFormProps) {
   const locale = useLocale() as SupportedLocale;
   const t = useTranslations("institutionForm");
@@ -78,6 +80,10 @@ export function InstitutionalInquiryForm({
       "rateLimited",
       "spamDetected",
       "serverError",
+      "serviceUnavailable",
+      "requestRejected",
+      "invalidRequest",
+      "requestTooLarge",
     ] as const;
     if ((knownCodes as readonly string[]).includes(code)) {
       return tVal(code as (typeof knownCodes)[number]);
@@ -187,9 +193,11 @@ export function InstitutionalInquiryForm({
             {tContact("emailConfigNoticeTitle")}
           </p>
           <p className="mt-0.5">
-            {emailConfigured
-              ? tContact("emailConfigReadyBody")
-              : tContact("emailConfigMissingBody")}
+            {!storageConfigured
+              ? tContact("storageConfigMissingBody")
+              : emailConfigured
+                ? tContact("emailConfigReadyBody")
+                : tContact("emailConfigMissingBody")}
           </p>
         </div>
       </div>
@@ -476,7 +484,7 @@ export function InstitutionalInquiryForm({
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !storageConfigured}
             className="neo-btn-blue inline-flex w-full items-center justify-center gap-2 rounded-2xl px-7 py-4 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
           >
             {submitting ? (
