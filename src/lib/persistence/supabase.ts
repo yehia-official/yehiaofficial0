@@ -11,6 +11,7 @@ type PersistInquiryInput = {
   locale: "ar" | "en";
   payload: Record<string, unknown>;
   ipHash: string;
+  privacyNoticeVersion: string;
 };
 
 function getSupabaseConfig(): SupabaseConfig | null {
@@ -153,6 +154,7 @@ export async function persistInquiry(
         locale: input.locale,
         payload: input.payload,
         ip_hash: input.ipHash,
+        privacy_notice_version: input.privacyNoticeVersion,
       }),
     }
   );
