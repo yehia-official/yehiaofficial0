@@ -37,6 +37,22 @@ jobs:
           npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
           node -e 'const report = require(process.env.RUNNER_TEMP + "/npm-audit.json"); const counts = report.metadata?.vulnerabilities ?? {}; console.log("Dependency audit:", JSON.stringify(counts)); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) { console.log(`${name}: ${item.severity}; direct=${item.isDirect}; fixAvailable=${JSON.stringify(item.fixAvailable)}`); }'
 
+      - name: Block critical and high dependency advisories
+        run: |
+          node - <<'NODE'
+          const report = require(process.env.RUNNER_TEMP + "/npm-audit.json");
+          const counts = report.metadata?.vulnerabilities ?? {};
+          const critical = counts.critical ?? 0;
+          const high = counts.high ?? 0;
+
+          if (critical > 0 || high > 0) {
+            console.error(`Blocking this build: ${critical} critical and ${high} high dependency advisories remain.`);
+            process.exit(1);
+          }
+
+          console.log("No critical or high dependency advisories found.");
+          NODE
+
       - name: Lint
         run: npm run lint
 
