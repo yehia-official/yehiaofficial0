@@ -93,6 +93,14 @@ export function Footer() {
                   {tNav("about")}
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/privacy"
+                  className="transition-colors hover:text-[#7C3AED]"
+                >
+                  {tFooter("privacy")}
+                </Link>
+              </li>
             </ul>
           </div>
 
