@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/resources",
     "/about",
     "/contact",
+    "/privacy",
   ];
 
   const trainingPaths = getAllTrainingSlugs().map(
