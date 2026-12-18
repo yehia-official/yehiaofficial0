@@ -33,7 +33,7 @@ The current inquiry backend uses native server-side `fetch` and Supabase's REST/
 
 ### 1. Requirements
 
-- Node.js 24 or a compatible supported Node.js release
+- Node.js 26 LTS (the version used in CI and Vercel deployments)
 - npm
 - A Supabase project for inquiry storage
 - A Resend account only if outbound email notifications are required
