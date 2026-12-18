@@ -12,7 +12,8 @@ The platform serves three audiences through dedicated journeys: students, educat
 - **Learning library:** searchable educational guides, category filters, reusable prompt templates, and sharing.
 - **Personal portfolio:** selected software and GenAI projects, verified feedback, and clearly marked media placeholders.
 - **Institutional lead capture:** structured requests for universities, schools, academies, training centers, and student organizations.
-- **Contact workflow:** validated contact requests with reference codes, persistent storage, abuse controls, and optional email notifications.
+- **Contact workflow:** validated contact and institutional requests with reference codes, persistent storage, shared abuse controls, and optional email notifications.
+- **Privacy by design:** bilingual privacy notice, explicit form consent, and a stored privacy-notice version and consent timestamp for each inquiry.
 - **Search and accessibility:** localized metadata, canonical URLs, `hreflang`, sitemap, robots rules, Schema.org JSON-LD, keyboard navigation, and reduced-motion support.
 
 ## Technology
@@ -67,7 +68,7 @@ supabase db push
 
 The migration creates:
 
-- `public.inquiries` for validated contact and institutional requests.
+- `public.inquiries` for validated contact and institutional requests, including consent version and server-recorded consent time.
 - `public.inquiry_rate_limit_buckets` for shared, atomic rate-limit counters.
 - `public.consume_inquiry_rate_limit(...)` to enforce a fixed-window limit consistently across serverless instances.
 
