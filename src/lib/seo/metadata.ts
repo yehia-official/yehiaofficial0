@@ -156,8 +156,7 @@ export function buildPersonJsonLd(locale: SupportedLocale) {
     image: `${baseUrl}/images/profile/yehia-hero.jpg`,
     sameAs: (siteConfig.socialLinks as SocialLinkItem[])
       .filter((link) => link.status === "verified" && typeof link.url === "string")
-      .map((link) => link.url)
-      .filter((url): url is string => Boolean(url)),
+      .flatMap((link) => (link.url ? [link.url] : [])),
     knowsAbout: [
       "Artificial Intelligence in Education",
       "Generative AI Workshops",
