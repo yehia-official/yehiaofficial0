@@ -27,8 +27,11 @@ alter table public.inquiries enable row level security;
 
 grant usage on schema public to service_role;
 
-revoke all on table public.inquiries from public, anon, authenticated;
-grant insert, update on table public.inquiries to service_role;
+revoke all on table public.inquiries
+  from public, anon, authenticated, service_role;
+grant insert on table public.inquiries to service_role;
+grant select (reference_code) on table public.inquiries to service_role;
+grant update (email_dispatched) on table public.inquiries to service_role;
 
 create table if not exists public.inquiry_rate_limit_buckets (
   ip_hash text not null,
