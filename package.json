@@ -7,7 +7,7 @@
     "start": "next start",
     "generate:assets": "node scripts/generate-assets.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "clsx": "^2.1.1",
