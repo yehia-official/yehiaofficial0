@@ -13,7 +13,7 @@ The platform serves three audiences through dedicated journeys: students, educat
 - **Personal portfolio:** selected software and GenAI projects, verified feedback, and clearly marked media placeholders.
 - **Institutional lead capture:** structured requests for universities, schools, academies, training centers, and student organizations.
 - **Contact workflow:** validated contact and institutional requests with reference codes, persistent storage, shared abuse controls, and optional email notifications.
-- **Privacy by design:** bilingual privacy notice, explicit form consent, and a stored privacy-notice version and consent timestamp for each inquiry.
+- **Privacy by design:** bilingual privacy notice, explicit form consent, and a stored privacy-notice version and consent timestamp for each inquiry. The notice is informational and should receive a jurisdiction-specific legal review before launch.
 - **Search and accessibility:** localized metadata, canonical URLs, `hreflang`, sitemap, robots rules, Schema.org JSON-LD, keyboard navigation, and reduced-motion support.
 
 ## Technology
