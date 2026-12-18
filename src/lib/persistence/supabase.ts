@@ -17,7 +17,9 @@ function getSupabaseConfig(): SupabaseConfig | null {
   const rawUrl = process.env.SUPABASE_URL?.trim();
   const secretKey = process.env.SUPABASE_SECRET_KEY?.trim();
 
-  if (!rawUrl || !secretKey) {
+  // Accept only the current Supabase Secret API key format. Publishable keys
+  // must never be used to persist private inquiries from this server route.
+  if (!rawUrl || !secretKey?.startsWith("sb_secret_")) {
     return null;
   }
 
