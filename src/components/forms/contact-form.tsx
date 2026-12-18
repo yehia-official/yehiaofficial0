@@ -21,6 +21,7 @@ type ContactFormProps = {
     | "general";
   initialProgramTitle?: string;
   emailConfigured: boolean;
+  storageConfigured: boolean;
 };
 
 type SubmissionResult = {
@@ -32,6 +33,7 @@ export function ContactForm({
   initialType = "training",
   initialProgramTitle,
   emailConfigured,
+  storageConfigured,
 }: ContactFormProps) {
   const locale = useLocale() as SupportedLocale;
   const t = useTranslations("contact");
@@ -69,6 +71,10 @@ export function ContactForm({
       "rateLimited",
       "spamDetected",
       "serverError",
+      "serviceUnavailable",
+      "requestRejected",
+      "invalidRequest",
+      "requestTooLarge",
     ] as const;
     if ((knownCodes as readonly string[]).includes(code)) {
       return tVal(code as (typeof knownCodes)[number]);
@@ -156,9 +162,11 @@ export function ContactForm({
             {t("emailConfigNoticeTitle")}
           </p>
           <p className="mt-0.5">
-            {emailConfigured
-              ? t("emailConfigReadyBody")
-              : t("emailConfigMissingBody")}
+            {!storageConfigured
+              ? t("storageConfigMissingBody")
+              : emailConfigured
+                ? t("emailConfigReadyBody")
+                : t("emailConfigMissingBody")}
           </p>
         </div>
       </div>
@@ -314,7 +322,7 @@ export function ContactForm({
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !storageConfigured}
             className="neo-btn-blue inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-65"
           >
             {submitting ? (
