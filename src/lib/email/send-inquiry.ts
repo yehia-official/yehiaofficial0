@@ -3,7 +3,15 @@ import { Resend } from "resend";
 export function isEmailDispatchConfigured(): boolean {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const recipient = process.env.CONTACT_EMAIL?.trim();
-  return Boolean(apiKey && apiKey.length > 5 && recipient && recipient.includes("@"));
+  const sender = process.env.RESEND_FROM_EMAIL?.trim();
+  return Boolean(
+    apiKey &&
+      apiKey.length > 5 &&
+      recipient &&
+      recipient.includes("@") &&
+      sender &&
+      sender.includes("@")
+  );
 }
 
 type DispatchInquiryEmailParams = {
@@ -22,9 +30,7 @@ export async function dispatchInquiryEmail(
 
   const apiKey = process.env.RESEND_API_KEY!.trim();
   const recipient = process.env.CONTACT_EMAIL!.trim();
-  const fromAddress =
-    process.env.RESEND_FROM_EMAIL?.trim() ||
-    "Yehia Mohammed Platform <onboarding@resend.dev>";
+  const fromAddress = process.env.RESEND_FROM_EMAIL!.trim();
 
   try {
     const resend = new Resend(apiKey);
