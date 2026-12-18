@@ -68,7 +68,7 @@ export function hashRequestIp(request: Request): string {
   return createHmac("sha256", hashSecret).update(clientIp).digest("hex");
 }
 
-function buildHeaders(config: SupabaseConfig): HeadersInit {
+function buildHeaders(config: SupabaseConfig): Record<string, string> {
   return {
     apikey: config.secretKey,
     "Content-Type": "application/json",
