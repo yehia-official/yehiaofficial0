@@ -138,7 +138,6 @@ export function buildLocalizedMetadata({
       title,
       description,
       images: [resolvedOgImage],
-      creator: "@yehiamohammed",
     },
   };
 }
@@ -154,10 +153,9 @@ export function buildPersonJsonLd(locale: SupportedLocale) {
     description: siteConfig.supportingMessage[locale],
     url: `${baseUrl}/${locale}`,
     image: `${baseUrl}/images/profile/yehia-hero.jpg`,
-    sameAs: [
-      `${baseUrl}/${locale}/about`,
-      `${baseUrl}/${locale}/contact`,
-    ],
+    sameAs: siteConfig.socialLinks
+      .filter((link) => link.status === "verified" && Boolean(link.url))
+      .map((link) => link.url as string),
     knowsAbout: [
       "Artificial Intelligence in Education",
       "Generative AI Workshops",
