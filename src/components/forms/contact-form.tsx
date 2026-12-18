@@ -10,6 +10,7 @@ import {
   Send,
 } from "lucide-react";
 import { contactInquirySchema } from "@/lib/validation/inquiry";
+import { Link } from "@/i18n/routing";
 import type { SupportedLocale } from "@/types";
 
 type ContactFormProps = {
@@ -51,6 +52,7 @@ export function ContactForm({
         : `I would like to inquire about the program: ${initialProgramTitle}\n\n`
       : ""
   );
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const formStartedAtRef = useRef<number | undefined>(undefined);
 
@@ -75,6 +77,7 @@ export function ContactForm({
       "requestRejected",
       "invalidRequest",
       "requestTooLarge",
+      "privacyConsentRequired",
     ] as const;
     if ((knownCodes as readonly string[]).includes(code)) {
       return tVal(code as (typeof knownCodes)[number]);
@@ -93,6 +96,7 @@ export function ContactForm({
       email,
       inquiryType,
       message,
+      privacyConsent,
       website,
       formStartedAt: formStartedAtRef.current,
     };
@@ -141,6 +145,7 @@ export function ContactForm({
     setFullName("");
     setEmail("");
     setMessage("");
+    setPrivacyConsent(false);
     setErrorMessage(null);
     formStartedAtRef.current = Date.now() - 1000;
   };
@@ -318,6 +323,28 @@ export function ContactForm({
               placeholder={t("form.messagePlaceholder")}
               className="mt-1.5 w-full rounded-xl border border-[#E7DFF4] bg-white px-4 py-3 text-sm leading-relaxed text-[#221245] placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none"
             />
+          </div>
+
+          <div className="flex items-start gap-3 rounded-xl border border-[#E7DFF4] bg-[#F7F3FC] p-4">
+            <input
+              id="contact-privacy-consent"
+              type="checkbox"
+              checked={privacyConsent}
+              onChange={(e) => setPrivacyConsent(e.target.checked)}
+              aria-describedby="contact-privacy-consent-copy"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#7C3AED] focus:ring-[#7C3AED]"
+            />
+            <label
+              id="contact-privacy-consent-copy"
+              htmlFor="contact-privacy-consent"
+              className="text-xs leading-relaxed text-[#5A4B7C]"
+            >
+              {t("form.privacyConsentBefore")}{" "}
+              <Link href="/privacy" className="font-extrabold text-[#7C3AED] underline underline-offset-2">
+                {t("form.privacyConsentLink")}
+              </Link>
+              {" "}{t("form.privacyConsentAfter")}
+            </label>
           </div>
 
           <button
