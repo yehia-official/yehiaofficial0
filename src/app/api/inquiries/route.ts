@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 const MAX_REQUEST_BYTES = 16 * 1024;
 const RATE_LIMIT_MAX_REQUESTS = 6;
 const RATE_LIMIT_WINDOW_SECONDS = 10 * 60;
+const PRIVACY_NOTICE_VERSION = "2026-12-19";
 
 function jsonResponse(
   body: Record<string, unknown>,
@@ -182,6 +183,7 @@ export async function POST(request: NextRequest) {
       locale: payload.locale,
       payload: storedPayload,
       ipHash,
+      privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
     });
   } catch {
     // Do not log request data or contact details.
