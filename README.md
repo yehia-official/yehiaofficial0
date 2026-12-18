@@ -80,7 +80,7 @@ Set the following variables to forward stored inquiry notifications:
 
 - `RESEND_API_KEY`
 - `CONTACT_EMAIL`
-- `RESEND_FROM_EMAIL` — use a sender/domain verified with Resend for production.
+- `RESEND_FROM_EMAIL` — required when email is enabled; use a sender/domain verified with Resend. Email notifications remain disabled unless all three values are present.
 
 Email is a notification channel, not the system of record. A request is reported as received only after the database insert succeeds. If Resend is not configured or temporarily fails, the inquiry remains stored and the response clearly reports that no email was dispatched.
 
