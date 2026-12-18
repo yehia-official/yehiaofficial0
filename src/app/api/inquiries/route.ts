@@ -172,9 +172,11 @@ export async function POST(request: NextRequest) {
   }
 
   const referenceCode = generateReferenceCode();
-  const storedPayload = { ...payload };
-  delete storedPayload.website;
-  delete storedPayload.formStartedAt;
+  const {
+    website: _website,
+    formStartedAt: _formStartedAt,
+    ...storedPayload
+  } = payload;
 
   try {
     await persistInquiry({
