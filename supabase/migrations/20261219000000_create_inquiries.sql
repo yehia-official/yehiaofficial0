@@ -23,6 +23,8 @@ create index if not exists inquiries_status_created_at_idx
 
 alter table public.inquiries enable row level security;
 
+grant usage on schema public to service_role;
+
 revoke all on table public.inquiries from public, anon, authenticated;
 grant insert, update on table public.inquiries to service_role;
 
@@ -61,8 +63,12 @@ declare
 begin
   if p_ip_hash is null
      or length(p_ip_hash) <> 64
+     or p_max_requests is null
      or p_max_requests < 1
-     or p_window_seconds < 1 then
+     or p_max_requests > 1000
+     or p_window_seconds is null
+     or p_window_seconds < 1
+     or p_window_seconds > 86400 then
     return false;
   end if;
 
@@ -73,7 +79,13 @@ begin
   -- Expired buckets are removed on incoming traffic; the expiry index keeps
   -- this cleanup bounded as the table grows.
   delete from public.inquiry_rate_limit_buckets
-  where expires_at < v_now;
+  where ctid in (
+    select ctid
+    from public.inquiry_rate_limit_buckets
+    where expires_at < v_now
+    order by expires_at
+    limit 100
+  );
 
   insert into public.inquiry_rate_limit_buckets (
     ip_hash,
