@@ -10,6 +10,9 @@ export const contactInquirySchema = z.object({
     { message: "inquiryTypeRequired" }
   ),
   message: z.string().trim().min(20, { message: "messageMin" }).max(4000),
+  privacyConsent: z.boolean().refine((accepted) => accepted, {
+    message: "privacyConsentRequired",
+  }),
   website: z.string().max(200).optional().default(""), // Honeypot field
   formStartedAt: z.number().optional(),
 });
@@ -52,6 +55,9 @@ export const institutionalInquirySchema = z.object({
     .trim()
     .min(20, { message: "messageMin" })
     .max(4000),
+  privacyConsent: z.boolean().refine((accepted) => accepted, {
+    message: "privacyConsentRequired",
+  }),
   website: z.string().max(200).optional().default(""), // Honeypot field
   formStartedAt: z.number().optional(),
 });
