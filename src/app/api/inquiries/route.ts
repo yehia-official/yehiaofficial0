@@ -53,7 +53,7 @@ function getClientIpHash(request: NextRequest): string {
 
 function generateReferenceCode(): string {
   const year = new Date().getUTCFullYear();
-  const suffix = randomBytes(3).toString("hex").toUpperCase();
+  const suffix = randomBytes(5).toString("hex").toUpperCase();
   return `YM-${year}-${suffix}`;
 }
 
@@ -154,11 +154,9 @@ export async function POST(request: NextRequest) {
   }
 
   const referenceCode = generateReferenceCode();
-  const {
-    website: _website,
-    formStartedAt: _formStartedAt,
-    ...storedPayload
-  } = payload;
+  const storedPayload = { ...payload };
+  delete storedPayload.website;
+  delete storedPayload.formStartedAt;
 
   try {
     await persistInquiry({
