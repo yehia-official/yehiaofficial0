@@ -198,9 +198,9 @@
     },
     "institutionSwitchPrompt": "Representing a university, school, or training center?",
     "institutionSwitchCta": "Use the Detailed Institutional Form",
-    "emailConfigNoticeTitle": "Email Dispatch Status",
-    "emailConfigMissingBody": "Inquiries are securely validated and processed. Outbound email notifications via Resend are currently awaiting RESEND_API_KEY and CONTACT_EMAIL environment configuration.",
-    "emailConfigReadyBody": "Inquiries are validated on the server, saved securely, and forwarded via Resend email notifications.",
+    "emailConfigNoticeTitle": "Inquiry delivery status",
+    "emailConfigMissingBody": "Your inquiry will be stored securely, but email notifications are not configured yet.",
+    "emailConfigReadyBody": "Your inquiry is stored securely. An email notification will also be sent to the configured inbox.",
     "form": {
       "title": "Send a Direct Message",
       "fullName": "Full Name",
@@ -220,10 +220,11 @@
       "submit": "Send Inquiry",
       "submitting": "Sending securely...",
       "successTitle": "Inquiry Received & Recorded",
-      "successSavedWithEmail": "Thank you! Your inquiry (Ref: {ref}) has been saved and an email notification was dispatched.",
-      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) has been received and recorded. Note: Outbound email notifications (Resend) are not configured yet, so no email was sent.",
+      "successSavedWithEmail": "Thank you! Your inquiry (Ref: {ref}) was saved securely and an email notification was dispatched.",
+      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) was saved securely. Email notifications are not configured or could not be delivered, so no email was sent.",
       "sendAnother": "Submit Another Inquiry"
-    }
+    },
+    "storageConfigMissingBody": "Inquiry submission is temporarily unavailable because secure storage has not been configured."
   },
   "institutionForm": {
     "eyebrow": "INSTITUTIONAL INQUIRY",
@@ -266,9 +267,9 @@
     "requirementsPlaceholder": "Describe participant background, key objectives, language preference (Arabic/English), or specific challenges...",
     "submit": "Submit Institutional Inquiry",
     "submitting": "Submitting inquiry...",
-    "successTitle": "Institutional Inquiry Recorded",
-    "successSavedWithEmail": "Your partnership request (Ref: {ref}) has been recorded and forwarded via email.",
-    "successSavedNoEmail": "Your partnership request (Ref: {ref}) has been received and recorded. Note: Resend email delivery is not configured in environment variables yet—no outbound email was sent.",
+    "successTitle": "Institutional Inquiry Saved",
+    "successSavedWithEmail": "Your partnership request (Ref: {ref}) was saved securely and forwarded via email.",
+    "successSavedNoEmail": "Your partnership request (Ref: {ref}) was saved securely. Email notifications are not configured or could not be delivered, so no email was sent.",
     "resetButton": "Submit Another Request"
   },
   "validation": {
@@ -282,7 +283,11 @@
     "interestsMin": "Please select at least one training area of interest.",
     "rateLimited": "Too many inquiries were submitted recently. Please wait a few minutes and try again.",
     "spamDetected": "Submission rejected by automated spam check.",
-    "serverError": "We could not record your inquiry right now. Please try again shortly."
+    "serverError": "We could not record your inquiry right now. Please try again shortly.",
+    "serviceUnavailable": "Inquiry submission is temporarily unavailable. Please try again shortly.",
+    "requestRejected": "This request could not be accepted.",
+    "invalidRequest": "Please refresh the page and submit the form again.",
+    "requestTooLarge": "Your message is too long. Please shorten it and try again."
   },
   "footer": {
     "mission": "Helping students, educators, and institutions move from simply hearing about AI to using it thoughtfully, ethically, and practically.",
