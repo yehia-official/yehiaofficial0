@@ -1,73 +1,127 @@
 # Yehia Mohammed — Personal Brand & AI in Education Platform
 
-A bilingual (`ar` / `en`, RTL / LTR) personal brand and educational platform built for **Yehia Mohammed — AI in Education Trainer**.
+A bilingual (`ar` / `en`, RTL / LTR) personal brand and educational platform for **Yehia Mohammed — AI in Education Trainer**.
 
-## Core Capabilities
-- **Hybrid Dark + Light Editorial Design**: Inspired by modern product and editorial systems (`#0B1120`, `#101827`, `#FFFFFF`, `#F7F8FA`, `#2563EB`, `#93C5FD`).
-- **Full Bilingual Architecture (`next-intl`)**:
-  - Arabic (`ar`, RTL, `IBM Plex Sans Arabic`) as default locale for first-time visitors.
-  - English (`en`, LTR, `Inter`) with route-preserving language switching across every page and slug.
-- **Dedicated Audience Journeys**:
-  - `/[locale]` — Complete 10-section Homepage
-  - `/[locale]/students` — Ethical AI study workflows & university skills
-  - `/[locale]/educators` — Lesson planning, rubrics & classroom AI literacy
-  - `/[locale]/institutions` — Institutional training solutions & partnership inquiry form
-- **Training & Educational Resources Systems**:
-  - `/[locale]/training` & `/[locale]/training/[slug]` — 6 customizable workshop program concepts with category filtering
-  - `/[locale]/resources` & `/[locale]/resources/[slug]` — 6 practical educational guides with live search, category filters, copyable prompt templates, and sharing
-- **About & Contact Conversion System**:
-  - `/[locale]/about` — Authentic story, selected projects (`Geno`, `Spark`, `Quizzy`, `AI Trends Pipeline`), and `GDG on Campus Al-Azhar`
-  - `/[locale]/contact` & `/api/inquiries` — Zod validation, honeypot & rate-limit spam protection, Drizzle ORM + PostgreSQL persistence, and Resend email integration with transparent status reporting
-- **SEO & Accessibility**:
-  - Localized metadata, canonical URLs, `hreflang` alternates, `sitemap.xml`, `robots.txt`, Schema.org JSON-LD (`Person`, `Article`, `LearningResource`), keyboard navigation, and `prefers-reduced-motion` support.
+The platform serves three audiences through dedicated journeys: students, educators, and educational institutions. It combines practical learning resources, customizable training concepts, an editorial portfolio, and production-oriented inquiry handling.
 
----
+## Product capabilities
 
-## Local Setup & Installation
+- **Bilingual experience:** Arabic is the default locale for first-time visitors; English is available with route-preserving language switching.
+- **Audience-specific journeys:** dedicated pages for students, educators, and institutions.
+- **Training catalogue:** configurable workshop concepts with audience, level, delivery, outcomes, and topics.
+- **Learning library:** searchable educational guides, category filters, reusable prompt templates, and sharing.
+- **Personal portfolio:** selected software and GenAI projects, verified feedback, and clearly marked media placeholders.
+- **Institutional lead capture:** structured requests for universities, schools, academies, training centers, and student organizations.
+- **Contact workflow:** validated contact requests with reference codes, persistent storage, abuse controls, and optional email notifications.
+- **Search and accessibility:** localized metadata, canonical URLs, `hreflang`, sitemap, robots rules, Schema.org JSON-LD, keyboard navigation, and reduced-motion support.
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+## Technology
 
-2. **Configure environment variables**:
-   Copy `.env.example` to `.env` and set your PostgreSQL `DATABASE_URL` (and optional `RESEND_API_KEY` + `CONTACT_EMAIL`):
-   ```bash
-   cp .env.example .env
-   ```
+| Layer | Technology |
+|---|---|
+| Application | Next.js 16 App Router, React 19, TypeScript |
+| Internationalization | next-intl |
+| UI | Tailwind CSS 4, Framer Motion, Lucide |
+| Validation | Zod |
+| Inquiry storage | Supabase Postgres via the server-side Data REST API |
+| Email notifications | Resend (optional) |
+| Quality gates | ESLint, TypeScript, GitHub Actions |
 
-3. **Push database schema**:
-   ```bash
-   npx drizzle-kit push
-   ```
+The current inquiry backend uses native server-side `fetch` and Supabase's REST/RPC endpoints. It does not add a database client dependency to the browser bundle.
 
-4. **Run development server**:
-   ```bash
-   npm run dev
-   ```
+## Local setup
 
-5. **Typecheck & Production Build**:
-   ```bash
-   npx next typegen
-   npm exec tsc -- --noEmit
-   npm run build
-   ```
+### 1. Requirements
 
----
+- Node.js 24 or a compatible supported Node.js release
+- npm
+- A Supabase project for inquiry storage
+- A Resend account only if outbound email notifications are required
 
-## Deploying to Vercel
+### 2. Install
 
-1. Push the repository to GitHub / GitLab / Bitbucket and import the project into **Vercel**.
-2. Configure the following Environment Variables in the Vercel Project Settings:
-   - `DATABASE_URL` — Managed PostgreSQL connection string (e.g., Neon, Supabase, or Vercel Postgres)
-   - `NEXT_PUBLIC_SITE_URL` — Production domain (e.g., `https://yehiamohammed.com`)
-   - `RESEND_API_KEY` — Resend API key for outbound inquiry notifications
-   - `CONTACT_EMAIL` — Destination inbox for inquiries
-   - `RESEND_FROM_EMAIL` — Verified sender address in Resend
-3. Run `npx drizzle-kit push` against the production database (or include schema migration in your release pipeline).
-4. Deploy. All localized routes, dynamic sitemap, and API handlers work out of the box on Vercel.
+```bash
+npm ci
+cp .env.example .env
+```
 
----
+On Windows PowerShell:
 
-## Updating Personal Assets & Verified Content
-See [`ASSETS_CHECKLIST.md`](./ASSETS_CHECKLIST.md) for exact file paths in `src/content/profile/` to add real portraits, workshop photos, verified metrics, and social links.
+```powershell
+Copy-Item .env.example .env
+```
+
+### 3. Configure Supabase
+
+Create a Supabase project, then set these server-side environment variables:
+
+- `SUPABASE_URL`: the project's API URL.
+- `SUPABASE_SECRET_KEY`: a Secret API key beginning with `sb_secret_`. Keep it server-only; never use a `NEXT_PUBLIC_` prefix.
+- `RATE_LIMIT_HASH_SECRET`: optional dedicated random secret used to HMAC the proxy-provided client IP before rate limiting. If omitted, the Supabase Secret API key is used as the HMAC key.
+
+Apply the SQL migration in [`supabase/migrations/20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql) using the Supabase SQL Editor, or apply it through the Supabase CLI:
+
+```bash
+supabase db push
+```
+
+The migration creates:
+
+- `public.inquiries` for validated contact and institutional requests.
+- `public.inquiry_rate_limit_buckets` for shared, atomic rate-limit counters.
+- `public.consume_inquiry_rate_limit(...)` to enforce a fixed-window limit consistently across serverless instances.
+
+Both tables have Row Level Security enabled and no browser-facing policies. The application uses the server-only Secret API key; inquiry data is never exposed through a public client query.
+
+### 4. Configure email (optional)
+
+Set the following variables to forward stored inquiry notifications:
+
+- `RESEND_API_KEY`
+- `CONTACT_EMAIL`
+- `RESEND_FROM_EMAIL` — use a sender/domain verified with Resend for production.
+
+Email is a notification channel, not the system of record. A request is reported as received only after the database insert succeeds. If Resend is not configured or temporarily fails, the inquiry remains stored and the response clearly reports that no email was dispatched.
+
+### 5. Run and validate
+
+```bash
+npm run dev
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Production deployment
+
+1. Import the repository into Vercel (or another compatible Next.js host).
+2. Configure `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY` in the production environment.
+3. Apply the Supabase migration before enabling public inquiry forms.
+4. Optionally configure the Resend variables and verify the sender domain.
+5. Deploy and submit one contact request and one institutional request as end-to-end smoke tests.
+6. Confirm the records appear in the Supabase dashboard and that email status matches actual delivery.
+
+The forms are intentionally unavailable when durable storage is not configured. This avoids showing a false success state or silently losing a potential client's request.
+
+## Security and data handling
+
+- Supabase Secret API keys are server-only credentials and must never be exposed to browser code.
+- Raw client IP addresses are not stored; a keyed HMAC is used for shared rate limiting.
+- Rate-limit increments happen in Postgres, not in process memory, so they remain consistent across serverless instances.
+- Request payloads are size-limited, validated on the server, protected by a honeypot, and checked for same-origin browser submissions.
+- Inquiry records contain personal contact details and messages. Restrict database access, define a retention period that fits your privacy obligations, and remove records when they are no longer needed.
+- Do not publish real testimonials, statistics, portraits, or organization logos without verification and permission.
+
+## Content and authentic assets
+
+See [`ASSETS_CHECKLIST.md`](./ASSETS_CHECKLIST.md) for the exact file paths used for portraits, workshop photography, verified metrics, testimonials, and social links.
+
+## Quality gates
+
+Every pull request and push to `main` runs:
+
+1. `npm ci`
+2. `npm run lint`
+3. `npm run typecheck`
+4. `npm run build`
+
