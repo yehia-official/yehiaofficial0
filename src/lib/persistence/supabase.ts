@@ -20,7 +20,7 @@ function getSupabaseConfig(): SupabaseConfig | null {
 
   // Accept only the current Supabase Secret API key format. Publishable keys
   // must never be used to persist private inquiries from this server route.
-  if (!rawUrl || !secretKey?.startsWith("sb_secret_")) {
+  if (!rawUrl || !secretKey || !secretKey.startsWith("sb_secret_")) {
     return null;
   }
 
