@@ -9,6 +9,8 @@ create table if not exists public.inquiries (
   locale text not null check (locale in ('ar', 'en')),
   payload jsonb not null,
   ip_hash text not null,
+  privacy_notice_version text not null,
+  privacy_consent_at timestamptz not null default now(),
   status text not null default 'new'
     check (status in ('new', 'reviewed', 'archived')),
   email_dispatched boolean not null default false,
