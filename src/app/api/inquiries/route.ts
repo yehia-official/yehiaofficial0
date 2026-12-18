@@ -47,10 +47,6 @@ function isSameOriginRequest(request: NextRequest): boolean {
   }
 }
 
-function getClientIpHash(request: NextRequest): string {
-  return hashRequestIp(request);
-}
-
 function generateReferenceCode(): string {
   const year = new Date().getUTCFullYear();
   const suffix = randomBytes(5).toString("hex").toUpperCase();
@@ -87,15 +83,36 @@ export async function POST(request: NextRequest) {
     return jsonResponse({ ok: false, errorCode: "requestTooLarge" }, 413);
   }
 
-  let rawBody: string;
+  let rawBody = "";
   try {
-    rawBody = await request.text();
+    const reader = request.body?.getReader();
+
+    if (reader) {
+      const decoder = new TextDecoder();
+      let receivedBytes = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) {
+          break;
+        }
+
+        receivedBytes += value.byteLength;
+        if (receivedBytes > MAX_REQUEST_BYTES) {
+          await reader.cancel();
+          return jsonResponse(
+            { ok: false, errorCode: "requestTooLarge" },
+            413
+          );
+        }
+
+        rawBody += decoder.decode(value, { stream: true });
+      }
+
+      rawBody += decoder.decode();
+    }
   } catch {
     return jsonResponse({ ok: false, errorCode: "invalidRequest" }, 400);
-  }
-
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) {
-    return jsonResponse({ ok: false, errorCode: "requestTooLarge" }, 413);
   }
 
   let body: unknown;
@@ -132,7 +149,7 @@ export async function POST(request: NextRequest) {
     return jsonResponse({ ok: false, errorCode: "spamDetected" }, 400);
   }
 
-  const ipHash = getClientIpHash(request);
+  const ipHash = hashRequestIp(request);
   let rateLimitAllowed: boolean;
 
   try {
@@ -182,7 +199,7 @@ export async function POST(request: NextRequest) {
       payload.kind === "contact"
         ? await dispatchInquiryEmail({
             referenceCode,
-            subject: `New Contact Inquiry (${payload.inquiryType}) from ${payload.fullName}`,
+            subject: `New Contact Inquiry (${payload.inquiryType})`,
             replyTo: payload.email,
             lines: [
               { label: "Name", value: payload.fullName },
@@ -194,7 +211,7 @@ export async function POST(request: NextRequest) {
           })
         : await dispatchInquiryEmail({
             referenceCode,
-            subject: `Institutional Partnership Inquiry — ${payload.institutionName}`,
+            subject: "New Institutional Partnership Inquiry",
             replyTo: payload.email,
             lines: [
               { label: "Institution", value: payload.institutionName },
