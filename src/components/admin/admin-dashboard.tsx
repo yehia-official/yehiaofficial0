@@ -407,7 +407,7 @@ export function AdminDashboard() {
 
       setItems(data.items ?? []);
       setTotal(data.total ?? 0);
-      setSummary(data.summary ?? emptySummary);
+      setSummary({ ...emptySummary, ...(data.summary ?? {}) });
       if (data.user) setUser(data.user);
       setSelectedId((current) =>
         current && (data.items ?? []).some((item) => item.id === current)
