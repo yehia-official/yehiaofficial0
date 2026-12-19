@@ -1,13 +1,13 @@
 -- Secure CRM extensions for the private inquiry workspace.
 -- Apply after 20261219000000_create_inquiries.sql.
 
--- Normalize the previous "reviewed" status into an explicit workflow stage.
+-- Extend the previous status constraint before normalizing existing rows.
+alter table public.inquiries
+  drop constraint if exists inquiries_status_check;
+
 update public.inquiries
 set status = 'in_progress'
 where status = 'reviewed';
-
-alter table public.inquiries
-  drop constraint if exists inquiries_status_check;
 
 alter table public.inquiries
   add constraint inquiries_status_check
@@ -227,11 +227,11 @@ declare
   v_before public.inquiries%rowtype;
   v_after public.inquiries%rowtype;
 begin
-  if p_status not in ('new', 'in_progress', 'responded', 'archived') then
+  if p_status is null or p_status not in ('new', 'in_progress', 'responded', 'archived') then
     raise exception 'invalid_status' using errcode = '22023';
   end if;
 
-  if p_priority not in ('normal', 'high', 'urgent') then
+  if p_priority is null or p_priority not in ('normal', 'high', 'urgent') then
     raise exception 'invalid_priority' using errcode = '22023';
   end if;
 
