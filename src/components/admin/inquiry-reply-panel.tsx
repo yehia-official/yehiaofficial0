@@ -71,9 +71,9 @@ export function InquiryReplyPanel({
           subject: "تم استلام طلبك",
           body:
             greeting +
-            "\\n\\nشكراً لتواصلك. وصلنا طلبك ورقم المتابعة الخاص به " +
+            "\n\nشكراً لتواصلك. وصلنا طلبك ورقم المتابعة الخاص به " +
             referenceCode +
-            ". سنراجع التفاصيل ونتواصل معك بالخطوات التالية.\\n\\nتحياتي،\\nيحيى محمد",
+            ". سنراجع التفاصيل ونتواصل معك بالخطوات التالية.\n\nتحياتي،\nيحيى محمد",
         },
         {
           id: "clarification",
@@ -81,7 +81,7 @@ export function InquiryReplyPanel({
           subject: "نحتاج بعض التفاصيل لاستكمال طلبك",
           body:
             greeting +
-            "\\n\\nشكراً لاهتمامك. حتى أقدر أجهز لك اقتراحاً مناسباً، محتاج توضيح بعض النقاط الإضافية. يمكنك الرد على هذه الرسالة بالتفاصيل أو الأسئلة التي تود التركيز عليها.\\n\\nتحياتي،\\nيحيى محمد",
+            "\n\nشكراً لاهتمامك. حتى أقدر أجهز لك اقتراحاً مناسباً، محتاج توضيح بعض النقاط الإضافية. يمكنك الرد على هذه الرسالة بالتفاصيل أو الأسئلة التي تود التركيز عليها.\n\nتحياتي،\nيحيى محمد",
         },
         {
           id: "meeting",
@@ -89,7 +89,7 @@ export function InquiryReplyPanel({
           subject: "تنسيق موعد لمناقشة طلبك",
           body:
             greeting +
-            "\\n\\nيسعدني مناقشة التفاصيل معك في مكالمة قصيرة. أرسل لي الموعد المناسب لك والمنطقة الزمنية، وسأؤكد لك الموعد.\\n\\nتحياتي،\\nيحيى محمد",
+            "\n\nيسعدني مناقشة التفاصيل معك في مكالمة قصيرة. أرسل لي الموعد المناسب لك والمنطقة الزمنية، وسأؤكد لك الموعد.\n\nتحياتي،\nيحيى محمد",
         },
         {
           id: "proposal",
@@ -97,7 +97,7 @@ export function InquiryReplyPanel({
           subject: "التصور المبدئي للبرنامج التدريبي",
           body:
             greeting +
-            "\\n\\nبناءً على التفاصيل التي شاركتها، أرفق لك التصور المبدئي للنقاط المقترحة. يسعدني معرفة ملاحظاتك حتى نضبط المحتوى والمدة وطريقة التنفيذ بما يناسب احتياجكم.\\n\\nتحياتي،\\nيحيى محمد",
+            "\n\nبناءً على التفاصيل التي شاركتها، أرفق لك التصور المبدئي للنقاط المقترحة. يسعدني معرفة ملاحظاتك حتى نضبط المحتوى والمدة وطريقة التنفيذ بما يناسب احتياجكم.\n\nتحياتي،\nيحيى محمد",
         },
       ];
     }
@@ -110,9 +110,9 @@ export function InquiryReplyPanel({
         subject: "We have received your inquiry",
         body:
           greeting +
-          "\\n\\nThank you for reaching out. Your request is safely recorded under reference " +
+          "\n\nThank you for reaching out. Your request is safely recorded under reference " +
           referenceCode +
-          ". I will review the details and follow up with the next steps.\\n\\nBest regards,\\nYehia Mohammed",
+          ". I will review the details and follow up with the next steps.\n\nBest regards,\nYehia Mohammed",
       },
       {
         id: "clarification",
@@ -120,7 +120,7 @@ export function InquiryReplyPanel({
         subject: "A few details to help us move forward",
         body:
           greeting +
-          "\\n\\nThank you for your interest. To prepare a useful proposal, could you share a little more context about your goals and the audience? You can reply to this email with any details or questions you would like us to consider.\\n\\nBest regards,\\nYehia Mohammed",
+          "\n\nThank you for your interest. To prepare a useful proposal, could you share a little more context about your goals and the audience? You can reply to this email with any details or questions you would like us to consider.\n\nBest regards,\nYehia Mohammed",
       },
       {
         id: "meeting",
@@ -128,7 +128,7 @@ export function InquiryReplyPanel({
         subject: "Let's arrange a short discussion",
         body:
           greeting +
-          "\\n\\nI would be happy to discuss your request in a short call. Please send a suitable time and your time zone, and I will confirm the meeting.\\n\\nBest regards,\\nYehia Mohammed",
+          "\n\nI would be happy to discuss your request in a short call. Please send a suitable time and your time zone, and I will confirm the meeting.\n\nBest regards,\nYehia Mohammed",
       },
       {
         id: "proposal",
@@ -136,7 +136,7 @@ export function InquiryReplyPanel({
         subject: "Initial training proposal",
         body:
           greeting +
-          "\\n\\nBased on the details you shared, I have outlined an initial direction for the programme. I would appreciate your feedback so we can align the content, duration, and delivery format with your needs.\\n\\nBest regards,\\nYehia Mohammed",
+          "\n\nBased on the details you shared, I have outlined an initial direction for the programme. I would appreciate your feedback so we can align the content, duration, and delivery format with your needs.\n\nBest regards,\nYehia Mohammed",
       },
     ];
   }, [locale, recipientName, referenceCode]);
