@@ -70,37 +70,12 @@ export function PortraitFrame({
     smoothConfig
   );
 
-  // Multi-depth parallax layers
-  const badgeFastX = useSpring(
-    useTransform(mx, [-0.5, 0.5], [-18, 18]),
-    smoothConfig
-  );
-  const badgeFastY = useSpring(
-    useTransform(my, [-0.5, 0.5], [-16, 16]),
-    smoothConfig
-  );
-  const badgeSlowX = useSpring(
-    useTransform(mx, [-0.5, 0.5], [14, -14]),
-    smoothConfig
-  );
-  const badgeSlowY = useSpring(
-    useTransform(my, [-0.5, 0.5], [12, -12]),
-    smoothConfig
-  );
   const arcsX = useSpring(
     useTransform(mx, [-0.5, 0.5], [10, -10]),
     smoothConfig
   );
   const arcsY = useSpring(
     useTransform(my, [-0.5, 0.5], [8, -8]),
-    smoothConfig
-  );
-  const pillFastX = useSpring(
-    useTransform(mx, [-0.5, 0.5], [-12, 12]),
-    smoothConfig
-  );
-  const pillFastY = useSpring(
-    useTransform(my, [-0.5, 0.5], [-10, 10]),
     smoothConfig
   );
 
