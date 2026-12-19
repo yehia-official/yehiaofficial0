@@ -1,141 +1,247 @@
 # Yehia Mohammed — Personal Brand & AI in Education Platform
 
-A bilingual (`ar` / `en`, RTL / LTR) personal brand and educational platform for **Yehia Mohammed — AI in Education Trainer**.
+A bilingual personal platform built around one idea: make practical AI education easier to discover, understand, and bring into real learning environments.
 
-The platform serves three audiences through dedicated journeys: students, educators, and educational institutions. It combines practical learning resources, customizable training concepts, an editorial portfolio, and production-oriented inquiry handling.
+The platform brings together Yehia Mohammed's work as an **AI in Education Trainer**, a learning resource library, training pathways, selected projects, and a private workspace for handling institutional and individual inquiries.
 
-## Product capabilities
+<p align="center">
+  <a href="https://yehiaofficial0.vercel.app"><strong>Visit the live platform →</strong></a>
+  <br />
+  <sub>Arabic-first · English-ready · RTL / LTR · Built with Next.js</sub>
+</p>
 
-- **Bilingual experience:** Arabic is the default locale for first-time visitors; English is available with route-preserving language switching.
-- **Audience-specific journeys:** dedicated pages for students, educators, and institutions.
-- **Training catalogue:** configurable workshop concepts with audience, level, delivery, outcomes, and topics.
-- **Learning library:** searchable educational guides, category filters, reusable prompt templates, and sharing.
-- **Personal portfolio:** selected software and GenAI projects, verified feedback, and clearly marked media placeholders.
-- **Institutional lead capture:** structured requests for universities, schools, academies, training centers, and student organizations.
-- **Contact workflow:** validated contact and institutional requests with reference codes, persistent storage, shared abuse controls, and optional email notifications.
-- **Privacy by design:** bilingual privacy notice, explicit form consent, and a stored privacy-notice version and consent timestamp for each inquiry. The notice is informational and should receive a jurisdiction-specific legal review before launch.
-- **Private CRM workspace:** allowlisted Supabase Auth sign-in, inquiry search and filters, workflow status and priority, internal notes, audit events, CSV export, bilingual outbound replies, idempotent sending, and per-inquiry message history.
-- **Search and accessibility:** localized metadata, canonical URLs, `hreflang`, sitemap, robots rules, Schema.org JSON-LD, keyboard navigation, and reduced-motion support.
+<p align="center">
+  <a href="https://github.com/yehia-official/yehiaofficial0/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yehia-official/yehiaofficial0/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/yehia-official/yehiaofficial0/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/yehia-official/yehiaofficial0/actions/workflows/codeql.yml/badge.svg?branch=main" /></a>
+  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-green.svg" /></a>
+  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript&logoColor=white" /></a>
+  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white" /></a>
+</p>
 
-## Technology
+<p align="center">
+  <a href="#what-the-platform-includes">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#security-and-privacy">Security</a> ·
+  <a href="#license">License</a>
+</p>
+
+---
+
+## What the platform includes
+
+This is more than a static portfolio. It combines public-facing educational content with the operational workflows needed to receive, manage, and respond to real inquiries.
+
+### Public experience
+
+| Area | What it does |
+|---|---|
+| **Personal profile** | Presents Yehia's work, background, selected projects, and educational focus. |
+| **Audience journeys** | Gives students, educators, and institutions relevant entry points. |
+| **Training catalogue** | Describes workshop concepts through audience, level, delivery format, outcomes, and topics. |
+| **Learning library** | Offers searchable educational guides, category filters, reusable prompt templates, and sharing. |
+| **Project portfolio** | Showcases selected software and GenAI projects without presenting unverified claims as facts. |
+| **Contact and inquiries** | Collects structured requests from individuals and educational organizations. |
+
+### Private operations workspace
+
+The admin workspace at \`/admin\` supports the work behind the public experience:
+
+- **Inquiry CRM:** search, filters, workflow status, priority, internal notes, and audit events.
+- **Access control:** Supabase Auth sign-in restricted to an explicit administrator email allowlist.
+- **Customer communication:** bilingual Arabic and English replies, editable response templates, and a private message timeline per inquiry.
+- **Reliable sending:** stable Resend idempotency keys for retries and clear handling of uncertain provider responses.
+- **Operations:** filtered CSV export and email notifications when the relevant provider configuration is present.
+
+A message marked \`sent\` means that Resend accepted the send request. It is not a guarantee that the message reached the recipient's inbox.
+
+## Architecture
+
+The application keeps privileged operations on the server. The browser does not receive Supabase secret credentials or choose the recipient address for CRM replies.
+
+\`\`\`mermaid
+flowchart TB
+    Visitor["Public visitor"] --> Web["Next.js App Router"]
+    Admin["Allowlisted administrator"] --> Web
+
+    Web --> Public["Localized pages · learning library · portfolio"]
+    Web --> Forms["Validated inquiry routes"]
+    Web --> Workspace["Private CRM workspace"]
+
+    Forms --> Store[("Supabase Postgres")]
+    Workspace --> Auth["Supabase Auth"]
+    Workspace --> CRM["Authenticated server routes"]
+    CRM --> Store
+    CRM --> Mail["Resend API"]
+
+    CI["GitHub Actions · CI"] -.-> Web
+    Scan["CodeQL analysis"] -.-> Web
+\`\`\`
+
+### Technology
 
 | Layer | Technology |
 |---|---|
 | Application | Next.js 16 App Router, React 19, TypeScript |
 | Internationalization | next-intl |
-| UI | Tailwind CSS 4, Framer Motion, Lucide |
+| UI and motion | Tailwind CSS 4, Framer Motion, Lucide |
 | Validation | Zod |
-| Inquiry storage | Supabase Postgres via the server-side Data REST API |
-| Email notifications | Resend (optional) |
-| Quality gates | ESLint, TypeScript, GitHub Actions |
+| Inquiry persistence | Supabase Postgres through the server-side Data REST API and restricted RPC functions |
+| Authentication | Supabase Auth |
+| Email | Resend (optional) |
+| Quality and security automation | ESLint, TypeScript, GitHub Actions, npm audit, CodeQL, Dependabot |
 
-The current inquiry backend uses native server-side `fetch` and Supabase's REST/RPC endpoints. It does not add a database client dependency to the browser bundle.
+The inquiry backend uses native server-side \`fetch\` and Supabase REST/RPC endpoints. It does not add a database client dependency to the browser bundle.
 
-## Local setup
+## Getting started
 
-### 1. Requirements
+### Requirements
 
-- Node.js 26 LTS (the version used in CI and Vercel deployments)
-- npm
-- A Supabase project for inquiry storage
-- A Resend account only if outbound email notifications are required
+- Node.js **26.x** (matches the repository's \`engines\` setting and CI configuration).
+- npm.
+- A Supabase project for persistent inquiry storage and the private CRM.
+- A Resend account only when email notifications or outbound CRM replies are needed.
 
-### 2. Install
+### 1. Install dependencies
 
-```bash
+\`\`\`bash
 npm ci
+\`\`\`
+
+Create your local environment file:
+
+\`\`\`bash
 cp .env.example .env
-```
+\`\`\`
 
 On Windows PowerShell:
 
-```powershell
+\`\`\`powershell
 Copy-Item .env.example .env
-```
+\`\`\`
 
-### 3. Configure Supabase
+### 2. Configure environment variables
 
-Create a Supabase project, then configure these server-side environment variables in Vercel and locally:
+Set the values in \`.env\` for local development and in the deployment provider for production.
 
-- `SUPABASE_URL`: the project's API URL.
-- `SUPABASE_SECRET_KEY`: the Secret API key beginning with `sb_secret_`. It grants elevated server-side access, so keep it out of browser bundles and never prefix it with `NEXT_PUBLIC_`.
-- `SUPABASE_PUBLISHABLE_KEY`: the Publishable API key beginning with `sb_publishable_`. The application uses it only from server-side Supabase Auth requests.
-- `ADMIN_EMAILS`: a comma-separated allowlist of verified administrator email addresses.
-- `RATE_LIMIT_HASH_SECRET`: optional dedicated random secret used to HMAC proxy-provided client IP values. If omitted, the Supabase Secret API key is used as the HMAC key.
+| Variable | Required | Purpose |
+|---|---:|---|
+| \`NEXT_PUBLIC_SITE_URL\` | Yes | Canonical site URL used for metadata, canonical links, sitemap, and Open Graph. |
+| \`SUPABASE_URL\` | Yes | Supabase project API URL. |
+| \`SUPABASE_SECRET_KEY\` | Yes | Server-only key for privileged database operations. Never expose it to client code. |
+| \`SUPABASE_PUBLISHABLE_KEY\` | Yes | Used by the application only in server-side Supabase Auth requests. |
+| \`ADMIN_EMAILS\` | Yes for CRM | Comma-separated allowlist of verified administrator email addresses. |
+| \`RATE_LIMIT_HASH_SECRET\` | No | Dedicated HMAC secret for rate-limit identifiers. When omitted, the application derives the HMAC key from the Supabase Secret API key. |
+| \`RESEND_API_KEY\` | No | Enables Resend-backed email. |
+| \`CONTACT_EMAIL\` | For inquiry notifications | Receives new-inquiry alerts; it is optional as the reply-to address for CRM replies. |
+| \`RESEND_FROM_EMAIL\` | When email is enabled | Sender address on a domain verified with Resend. |
 
-Apply all three SQL migrations in order using the Supabase SQL Editor, or apply them through the Supabase CLI:
+Keep every secret out of source control. Do not prefix privileged keys with \`NEXT_PUBLIC_\`, commit a real \`.env\` file, or paste credentials into issues or pull requests.
 
-1. [`20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql)
-2. [`20261219010000_create_admin_crm.sql`](./supabase/migrations/20261219010000_create_admin_crm.sql)
-3. [`20261219020000_create_admin_messaging.sql`](./supabase/migrations/20261219020000_create_admin_messaging.sql)
+### 3. Set up Supabase
 
-The first migration creates durable inquiry storage and shared public-form rate limiting. The second adds CRM statuses, priorities, internal notes, a private audit trail, admin-login rate limiting, and server-only RPC functions. The third adds private outbound-message history and service-role-only RPCs for idempotent message preparation, provider-result recording, and history retrieval. The reply composer restores the original content and idempotency key for pending or uncertain sends after a reload, and stops automatic retries after 23 hours so the provider's 24-hour idempotency window is not exceeded.
+Apply the SQL migrations in this exact order using the Supabase SQL Editor or the Supabase CLI:
 
-```bash
+1. [\`20261219000000_create_inquiries.sql\`](./supabase/migrations/20261219000000_create_inquiries.sql) — durable inquiry storage and shared public-form rate limiting.
+2. [\`20261219010000_create_admin_crm.sql\`](./supabase/migrations/20261219010000_create_admin_crm.sql) — CRM workflow fields, internal notes, audit events, admin-login rate limiting, and server-only RPC functions.
+3. [\`20261219020000_create_admin_messaging.sql\`](./supabase/migrations/20261219020000_create_admin_messaging.sql) — private outbound-message history and service-role-only RPC functions for message preparation, provider-result recording, and history retrieval.
+
+When the Supabase CLI is linked to the intended project, the migrations can be applied with:
+
+\`\`\`bash
 supabase db push
-```
+\`\`\`
 
 #### Create the first administrator
 
-1. In Supabase Auth, create an administrator user manually and confirm its email.
-2. Add that exact email address to `ADMIN_EMAILS` in Vercel.
-3. Disable public sign-ups in Supabase Auth. Do not expose an admin registration route.
-4. Deploy the environment variables and all three migrations before sharing the admin URL.
+1. Create the administrator account manually in Supabase Auth and confirm its email.
+2. Add the exact verified email address to \`ADMIN_EMAILS\`.
+3. Disable public sign-ups in Supabase Auth.
+4. Deploy the required environment variables and all three migrations before sharing the admin URL.
 
-The private workspace is available at `/admin`. Its inquiry detail panel supports bilingual email replies with editable quick-reply templates and a private per-inquiry message history. A `sent` message status means Resend accepted the request; it does not guarantee inbox delivery. Supabase Auth verifies the signed-in user on the server; only email addresses in `ADMIN_EMAILS` are accepted. Access and refresh tokens are stored in HttpOnly cookies (Secure in production, SameSite=Strict). CRM data is read and updated only through authenticated server routes and restricted database RPC functions. The admin pages are excluded from search indexing; this is not an access-control mechanism by itself.
+Do not create a public admin-registration route. The CRM accepts only authenticated users whose email addresses are in the configured allowlist.
 
 ### 4. Configure email (optional)
 
-Set the following variables to forward stored inquiry notifications and enable outbound CRM replies:
+To enable new-inquiry notifications, configure \`RESEND_API_KEY\`, \`CONTACT_EMAIL\`, and a verified \`RESEND_FROM_EMAIL\`.
 
-- `RESEND_API_KEY`
-- `CONTACT_EMAIL`
-- `RESEND_FROM_EMAIL` — required when email is enabled; use a sender/domain verified with Resend.
+To enable outbound CRM replies, configure \`RESEND_API_KEY\` and \`RESEND_FROM_EMAIL\`. \`CONTACT_EMAIL\` is optional for replies and is used as the reply-to address when valid.
 
-New inquiry notifications require all three values. Outbound CRM replies require `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; `CONTACT_EMAIL` is optional and is used as the reply-to address when valid.
+Email is a notification channel, not the system of record. An inquiry is considered received only after its database insert succeeds. If email is unavailable or fails, the stored inquiry remains available in the CRM.
 
-Email is a notification channel, not the system of record. A request is reported as received only after the database insert succeeds. If Resend is not configured or temporarily fails, the inquiry remains stored and the response clearly reports that no email was dispatched.
+### 5. Run locally
 
-### 5. Run and validate
-
-```bash
+\`\`\`bash
 npm run dev
+\`\`\`
+
+The public pages can be explored locally. Persistent inquiry handling and the private CRM require the Supabase setup above.
+
+## Security and privacy
+
+Security controls are part of the application design, not a substitute for careful deployment and operational practices.
+
+- **Server-only credentials:** the Supabase Secret API key is used only in server-side code.
+- **Restricted administrator access:** Supabase Auth sessions are verified on the server, and access is limited by \`ADMIN_EMAILS\`.
+- **Private data operations:** CRM records and outbound-message history are accessed through authenticated server routes and restricted database RPC functions. Direct access to private messaging tables is revoked.
+- **Request validation:** server routes validate incoming data, enforce payload limits, and use same-origin checks where applicable.
+- **Abuse controls:** public form submissions use a honeypot and shared Postgres-backed rate limiting. Raw client IP addresses are not stored; a keyed HMAC is used for rate-limit identifiers.
+- **Safer email retries:** outbound replies use stable provider idempotency keys. Uncertain outcomes are represented explicitly rather than silently treated as successful delivery.
+- **Data minimization:** inquiry and message records contain personal contact details, message content, and administrator identity. Restrict access, define a retention period appropriate to your obligations, and remove records when they are no longer needed.
+
+Read the [Security Policy](./SECURITY.md) for vulnerability reporting instructions. The privacy notice in the application is informational and should receive a jurisdiction-specific legal review before production use.
+
+## Content authenticity and assets
+
+The platform is designed not to fabricate personal achievements, testimonials, event photography, or institutional affiliations. Before publishing personal or social-proof content, verify the details and obtain permission where needed.
+
+See [ASSETS_CHECKLIST.md](./ASSETS_CHECKLIST.md) for the exact asset paths and content fields used for portraits, workshop photography, metrics, testimonials, and social links.
+
+## Quality checks and automation
+
+Run the local checks before submitting a change:
+
+\`\`\`bash
 npm run lint
 npm run typecheck
 npm run build
-```
+\`\`\`
+
+GitHub Actions runs the following checks on pull requests targeting \`main\` and pushes to \`main\`:
+
+1. Install the locked dependencies with \`npm ci\`.
+2. Generate an npm audit report and block builds with high or critical dependency advisories.
+3. Run ESLint.
+4. Run TypeScript type checking.
+5. Build the production application.
+
+CodeQL analyzes JavaScript and TypeScript on pushes, pull requests, and a weekly schedule. Dependabot checks npm packages and GitHub Actions dependencies weekly.
 
 ## Production deployment
 
-1. Import the repository into Vercel (or another compatible Next.js host).
-2. Configure `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, and `ADMIN_EMAILS` in the production environment.
-3. Apply all three Supabase migrations before enabling inquiry forms or the CRM workspace.
-4. Create an email-confirmed administrator in Supabase Auth, add the exact address to `ADMIN_EMAILS`, and disable public sign-ups.
-5. Optionally configure the Resend variables and verify the sender domain.
-6. Deploy, submit a contact request and institutional request, then verify that both appear in the CRM.
-7. Sign in at `/admin`, verify that an unapproved account is rejected, update a test inquiry, send a test reply to an address you control, confirm its private message history, and export a filtered CSV.
+1. Import the repository into Vercel or another compatible Next.js hosting provider.
+2. Configure the production environment variables listed above.
+3. Apply all three Supabase migrations before enabling inquiry forms or the CRM.
+4. Create an email-confirmed administrator, add the address to \`ADMIN_EMAILS\`, and disable public sign-ups.
+5. Configure Resend and verify the sender domain if email functionality is required.
+6. Deploy and submit a test contact request and an institutional inquiry.
+7. Sign in at \`/admin\`, verify that an unapproved account is rejected, update a test inquiry, send a reply to an address you control, confirm the message history, and test CSV export.
+8. Verify inbox delivery using the provider's delivery logs. A successful API response alone confirms provider acceptance, not inbox delivery.
 
-The public forms remain unavailable until durable storage is configured. The CRM remains unavailable until the administrator allowlist, Supabase Auth, the secret key, and all three database migrations are configured. This prevents false success states and unauthorised access.
+The public forms remain unavailable until durable storage is configured. The CRM remains unavailable until Supabase Auth, the administrator allowlist, the server-side secret key, and all database migrations are configured.
 
-## Security and data handling
+## License
 
-- Supabase Secret API keys are server-only credentials and must never be exposed to browser code.
-- Raw client IP addresses are not stored; a keyed HMAC is used for shared rate limiting.
-- Rate-limit increments happen in Postgres, not in process memory, so they remain consistent across serverless instances.
-- Request payloads are size-limited, validated on the server, protected by a honeypot, and checked for same-origin browser submissions.
-- Inquiry records and private outbound-message history contain personal contact details, message content, and administrator identity. Restrict database access, define a retention period that fits your privacy obligations, and remove records when they are no longer needed.
-- Do not publish real testimonials, statistics, portraits, or organization logos without verification and permission.
+The original software source code in this repository is released under the [MIT License](./LICENSE).
 
-## Content and authentic assets
+The MIT license does not automatically grant rights to personal photographs, names and likenesses, logos, trademarks, testimonials, third-party materials, or other content that may be subject to separate rights or permissions. Those materials remain with their respective rights holders unless explicitly stated otherwise.
 
-See [`ASSETS_CHECKLIST.md`](./ASSETS_CHECKLIST.md) for the exact file paths used for portraits, workshop photography, verified metrics, testimonials, and social links.
+## Security reporting
 
-## Quality gates
+Please do not report vulnerabilities in public issues. Follow the private reporting process in [SECURITY.md](./SECURITY.md).
 
-Every pull request and push to `main` runs:
+---
 
-1. `npm ci`
-2. `npm run lint`
-3. `npm run typecheck`
-4. `npm run build`
-
+<p align="center">
+  Built by <a href="https://github.com/yehia-official">Yehia Mohammed</a>
+</p>
