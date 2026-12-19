@@ -371,7 +371,7 @@ export function InquiryReplyPanel({
           <AlertCircle size={15} className="mt-0.5 shrink-0" />
           <span>{copy.notConfigured}</span>
         </div>
-      ) : !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient) ? (
+      ) : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient) ? (
         <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">
           <AlertCircle size={15} className="mt-0.5 shrink-0" />
           <span>{copy.recipientMissing}</span>
