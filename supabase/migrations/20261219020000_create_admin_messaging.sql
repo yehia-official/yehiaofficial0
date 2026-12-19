@@ -48,6 +48,8 @@ begin
      or p_inquiry_id is null
      or p_actor_email is null
      or length(btrim(p_actor_email)) = 0
+     or p_subject is null
+     or p_body is null
      or length(p_subject) < 1
      or length(p_subject) > 180
      or p_subject ~ E'[\r\n]'
@@ -146,6 +148,7 @@ declare
   v_message public.inquiry_admin_messages%rowtype;
 begin
   if p_message_id is null
+     or p_status is null
      or p_status not in ('sent', 'failed', 'unknown')
      or length(coalesce(p_provider_message_id, '')) > 200
      or length(coalesce(p_failure_code, '')) > 80 then
