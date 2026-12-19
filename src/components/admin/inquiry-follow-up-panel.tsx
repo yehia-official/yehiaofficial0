@@ -153,7 +153,7 @@ export function InquiryFollowUpPanel({
     } finally {
       setLoading(false);
     }
-  }, [copy.loadError, endpoint]);
+  }, [copy.loadError, copy.setupRequired, endpoint]);
 
   useEffect(() => {
     let active = true;
