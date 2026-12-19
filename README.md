@@ -107,11 +107,12 @@ npm run build
 1. Import the repository into Vercel (or another compatible Next.js host).
 2. Configure `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, and `ADMIN_EMAILS` in the production environment.
 3. Apply both Supabase migrations before enabling inquiry forms or the CRM workspace.
-4. Optionally configure the Resend variables and verify the sender domain.
-5. Deploy and submit one contact request and one institutional request as end-to-end smoke tests.
-6. Confirm the records appear in the Supabase dashboard and that email status matches actual delivery.
+4. Create an email-confirmed administrator in Supabase Auth, add the exact address to `ADMIN_EMAILS`, and disable public sign-ups.
+5. Optionally configure the Resend variables and verify the sender domain.
+6. Deploy, submit a contact request and institutional request, then verify that both appear in the CRM.
+7. Sign in at `/admin`, verify that an unapproved account is rejected, update a test inquiry, and export a filtered CSV.
 
-The forms are intentionally unavailable when durable storage is not configured. This avoids showing a false success state or silently losing a potential client's request.
+The public forms remain unavailable until durable storage is configured. The CRM remains unavailable until the administrator allowlist, Supabase Auth, the secret key, and both database migrations are configured. This prevents false success states and unauthorised access.
 
 ## Security and data handling
 
