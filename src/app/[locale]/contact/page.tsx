@@ -12,6 +12,7 @@ import { Link } from "@/i18n/routing";
 import { ContactForm } from "@/components/forms/contact-form";
 import { getTrainingProgramBySlug } from "@/content/training/programs";
 import { isEmailDispatchConfigured } from "@/lib/email/send-inquiry";
+import { isInquiryStorageConfigured } from "@/lib/persistence/supabase";
 import { buildLocalizedMetadata } from "@/lib/seo/metadata";
 import type { SupportedLocale } from "@/types";
 
@@ -59,6 +60,7 @@ export default async function ContactPage({
 
   const t = await getTranslations("contact");
   const emailConfigured = isEmailDispatchConfigured();
+  const storageConfigured = isInquiryStorageConfigured();
 
   const initialType =
     type && (VALID_TYPES as readonly string[]).includes(type)
@@ -169,6 +171,7 @@ export default async function ContactPage({
                 initialType={initialType}
                 initialProgramTitle={matchedProgram?.title}
                 emailConfigured={emailConfigured}
+                storageConfigured={storageConfigured}
               />
             </div>
           </div>

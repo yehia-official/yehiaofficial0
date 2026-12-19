@@ -10,12 +10,14 @@ import {
   Send,
 } from "lucide-react";
 import { institutionalInquirySchema } from "@/lib/validation/inquiry";
+import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/types";
 
 type InstitutionalInquiryFormProps = {
   availablePrograms: Array<{ slug: string; title: string }>;
   emailConfigured: boolean;
+  storageConfigured: boolean;
 };
 
 type SubmissionResult = {
@@ -26,6 +28,7 @@ type SubmissionResult = {
 export function InstitutionalInquiryForm({
   availablePrograms,
   emailConfigured,
+  storageConfigured,
 }: InstitutionalInquiryFormProps) {
   const locale = useLocale() as SupportedLocale;
   const t = useTranslations("institutionForm");
@@ -48,6 +51,7 @@ export function InstitutionalInquiryForm({
   >("in_person");
   const [preferredDate, setPreferredDate] = useState("");
   const [additionalRequirements, setAdditionalRequirements] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const formStartedAtRef = useRef<number | undefined>(undefined);
 
@@ -78,6 +82,11 @@ export function InstitutionalInquiryForm({
       "rateLimited",
       "spamDetected",
       "serverError",
+      "serviceUnavailable",
+      "requestRejected",
+      "invalidRequest",
+      "requestTooLarge",
+      "privacyConsentRequired",
     ] as const;
     if ((knownCodes as readonly string[]).includes(code)) {
       return tVal(code as (typeof knownCodes)[number]);
@@ -102,6 +111,7 @@ export function InstitutionalInquiryForm({
       preferredDelivery,
       preferredDate,
       additionalRequirements,
+      privacyConsent,
       website,
       formStartedAt: formStartedAtRef.current,
     };
@@ -162,6 +172,7 @@ export function InstitutionalInquiryForm({
     setTrainingInterests([]);
     setPreferredDate("");
     setAdditionalRequirements("");
+    setPrivacyConsent(false);
     setErrorMessage(null);
     formStartedAtRef.current = Date.now() - 1000;
   };
@@ -187,9 +198,11 @@ export function InstitutionalInquiryForm({
             {tContact("emailConfigNoticeTitle")}
           </p>
           <p className="mt-0.5">
-            {emailConfigured
-              ? tContact("emailConfigReadyBody")
-              : tContact("emailConfigMissingBody")}
+            {!storageConfigured
+              ? tContact("storageConfigMissingBody")
+              : emailConfigured
+                ? tContact("emailConfigReadyBody")
+                : tContact("emailConfigMissingBody")}
           </p>
         </div>
       </div>
@@ -474,9 +487,31 @@ export function InstitutionalInquiryForm({
             />
           </div>
 
+          <div className="flex items-start gap-3 rounded-xl border border-[#E7DFF4] bg-[#F7F3FC] p-4">
+            <input
+              id="institution-privacy-consent"
+              type="checkbox"
+              checked={privacyConsent}
+              onChange={(e) => setPrivacyConsent(e.target.checked)}
+              aria-describedby="institution-privacy-consent-copy"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#7C3AED] focus:ring-[#7C3AED]"
+            />
+            <label
+              id="institution-privacy-consent-copy"
+              htmlFor="institution-privacy-consent"
+              className="text-xs leading-relaxed text-[#5A4B7C]"
+            >
+              {t("privacyConsentBefore")}{" "}
+              <Link href="/privacy" className="font-extrabold text-[#7C3AED] underline underline-offset-2">
+                {t("privacyConsentLink")}
+              </Link>
+              {" "}{t("privacyConsentAfter")}
+            </label>
+          </div>
+
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !storageConfigured}
             className="neo-btn-blue inline-flex w-full items-center justify-center gap-2 rounded-2xl px-7 py-4 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
           >
             {submitting ? (

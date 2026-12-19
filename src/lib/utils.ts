@@ -10,5 +10,5 @@ export function getSiteUrl(): string {
   if (configured && configured.length > 0) {
     return configured.replace(/\/+$/, "");
   }
-  return "https://yehiamohammed.com";
+  return "https://yehiaofficial0.vercel.app";
 }

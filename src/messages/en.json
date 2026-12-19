@@ -16,7 +16,9 @@
     "aboutTitle": "About Yehia Mohammed — AI in Education Trainer",
     "aboutDescription": "Discover Yehia Mohammed's journey combining software development, GenAI product building, and practical AI education.",
     "contactTitle": "Contact & Training Inquiries | Yehia Mohammed",
-    "contactDescription": "Get in touch with Yehia Mohammed for AI workshops, institutional partnerships, speaking invitations, and educational collaborations."
+    "contactDescription": "Get in touch with Yehia Mohammed for AI workshops, institutional partnerships, speaking invitations, and educational collaborations.",
+    "privacyTitle": "Privacy Notice | Yehia Mohammed",
+    "privacyDescription": "Learn what information the Yehia Mohammed platform collects through contact and institutional inquiry forms, how it is used, and how to make a privacy request."
   },
   "nav": {
     "home": "Home",
@@ -198,9 +200,9 @@
     },
     "institutionSwitchPrompt": "Representing a university, school, or training center?",
     "institutionSwitchCta": "Use the Detailed Institutional Form",
-    "emailConfigNoticeTitle": "Email Dispatch Status",
-    "emailConfigMissingBody": "Inquiries are securely validated and processed. Outbound email notifications via Resend are currently awaiting RESEND_API_KEY and CONTACT_EMAIL environment configuration.",
-    "emailConfigReadyBody": "Inquiries are validated on the server, saved securely, and forwarded via Resend email notifications.",
+    "emailConfigNoticeTitle": "Inquiry delivery status",
+    "emailConfigMissingBody": "Your inquiry will be stored securely, but email notifications are not configured yet.",
+    "emailConfigReadyBody": "Your inquiry is stored securely. An email notification will also be sent to the configured inbox.",
     "form": {
       "title": "Send a Direct Message",
       "fullName": "Full Name",
@@ -220,10 +222,14 @@
       "submit": "Send Inquiry",
       "submitting": "Sending securely...",
       "successTitle": "Inquiry Received & Recorded",
-      "successSavedWithEmail": "Thank you! Your inquiry (Ref: {ref}) has been saved and an email notification was dispatched.",
-      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) has been received and recorded. Note: Outbound email notifications (Resend) are not configured yet, so no email was sent.",
-      "sendAnother": "Submit Another Inquiry"
-    }
+      "successSavedWithEmail": "Thank you! Your inquiry (Ref: {ref}) was saved securely and an email notification was dispatched.",
+      "successSavedNoEmail": "Thank you! Your inquiry (Ref: {ref}) was saved securely. Email notifications are not configured or could not be delivered, so no email was sent.",
+      "sendAnother": "Submit Another Inquiry",
+      "privacyConsentBefore": "I have read the",
+      "privacyConsentLink": "Privacy Notice",
+      "privacyConsentAfter": "and agree to the processing of my details to respond to this inquiry."
+    },
+    "storageConfigMissingBody": "Inquiry submission is temporarily unavailable because secure storage has not been configured."
   },
   "institutionForm": {
     "eyebrow": "INSTITUTIONAL INQUIRY",
@@ -266,10 +272,13 @@
     "requirementsPlaceholder": "Describe participant background, key objectives, language preference (Arabic/English), or specific challenges...",
     "submit": "Submit Institutional Inquiry",
     "submitting": "Submitting inquiry...",
-    "successTitle": "Institutional Inquiry Recorded",
-    "successSavedWithEmail": "Your partnership request (Ref: {ref}) has been recorded and forwarded via email.",
-    "successSavedNoEmail": "Your partnership request (Ref: {ref}) has been received and recorded. Note: Resend email delivery is not configured in environment variables yet—no outbound email was sent.",
-    "resetButton": "Submit Another Request"
+    "successTitle": "Institutional Inquiry Saved",
+    "successSavedWithEmail": "Your partnership request (Ref: {ref}) was saved securely and forwarded via email.",
+    "successSavedNoEmail": "Your partnership request (Ref: {ref}) was saved securely. Email notifications are not configured or could not be delivered, so no email was sent.",
+    "resetButton": "Submit Another Request",
+    "privacyConsentBefore": "I have read the",
+    "privacyConsentLink": "Privacy Notice",
+    "privacyConsentAfter": "and authorize the use of these details to assess and respond to this institutional request."
   },
   "validation": {
     "nameMin": "Please enter your full name (at least 2 characters).",
@@ -282,7 +291,12 @@
     "interestsMin": "Please select at least one training area of interest.",
     "rateLimited": "Too many inquiries were submitted recently. Please wait a few minutes and try again.",
     "spamDetected": "Submission rejected by automated spam check.",
-    "serverError": "We could not record your inquiry right now. Please try again shortly."
+    "serverError": "We could not record your inquiry right now. Please try again shortly.",
+    "serviceUnavailable": "Inquiry submission is temporarily unavailable. Please try again shortly.",
+    "requestRejected": "This request could not be accepted.",
+    "invalidRequest": "Please refresh the page and submit the form again.",
+    "requestTooLarge": "Your message is too long. Please shorten it and try again.",
+    "privacyConsentRequired": "Please read the Privacy Notice and confirm your consent before sending this inquiry."
   },
   "footer": {
     "mission": "Helping students, educators, and institutions move from simply hearing about AI to using it thoughtfully, ethically, and practically.",
@@ -293,7 +307,8 @@
     "socialPending": "Pending official URL",
     "directContactCta": "Open Contact Form",
     "rights": "© {year} Yehia Mohammed. All rights reserved.",
-    "builtNote": "AI in Education Trainer — Practical Learning Experiences."
+    "builtNote": "AI in Education Trainer — Practical Learning Experiences.",
+    "privacy": "Privacy"
   },
   "common": {
     "faqEyebrow": "FREQUENTLY ASKED QUESTIONS",
@@ -301,5 +316,69 @@
     "notFoundTitle": "Page Not Found",
     "notFoundDescription": "The page you are looking for does not exist or may have moved.",
     "backHome": "Return to Homepage"
+  },
+  "privacyPage": {
+    "updated": "Last updated: December 19, 2026",
+    "title": "Privacy Notice",
+    "intro": "This notice explains how the Yehia Mohammed platform handles information when you contact us, request training, or enquire about an institutional partnership.",
+    "sections": [
+      {
+        "heading": "1. Information you provide",
+        "paragraphs": [
+          "The contact form may collect your name, email address, inquiry category, and message. The institutional form may additionally collect your organization name, contact person's name and role, institution type, intended audience, estimated participant count, training interests, delivery preference, preferred timeframe, and requirements.",
+          "Please do not include passwords, payment information, government identifiers, student records, or other sensitive information in a message."
+        ]
+      },
+      {
+        "heading": "2. Technical information and abuse prevention",
+        "paragraphs": [
+          "When an inquiry is submitted, the server derives a keyed HMAC identifier from client IP information supplied by the hosting proxy. The raw IP address is not intentionally stored in the inquiry record. The hashed identifier is used to apply shared rate limits and reduce automated abuse.",
+          "The server also processes ordinary request and security metadata needed to operate and protect the website."
+        ]
+      },
+      {
+        "heading": "3. How information is used",
+        "bullets": [
+          "To read and respond to contact, speaking, training, and collaboration requests.",
+          "To assess institutional training needs and prepare a relevant proposal or follow-up.",
+          "To operate, secure, and prevent abuse of the inquiry service.",
+          "To maintain necessary business records and meet applicable legal obligations."
+        ]
+      },
+      {
+        "heading": "4. Service providers",
+        "paragraphs": [
+          "When configured, inquiry records are stored in Supabase Postgres using a server-only Secret API key. The key is not exposed to the browser. Resend may be used to send an email notification to the configured inbox; email is a notification channel and is not the system of record.",
+          "The website is hosted by a deployment provider. These providers may process technical information as needed to deliver their services. The selected provider regions and their current privacy terms should be reviewed before production launch."
+        ]
+      },
+      {
+        "heading": "5. Retention and deletion",
+        "paragraphs": [
+          "Inquiry information is intended to be retained only for as long as reasonably needed to respond, manage the requested relationship, keep necessary business records, and meet applicable legal requirements. Information should be securely deleted or anonymized when no longer needed.",
+          "You may request access, correction, or deletion of information you submitted by using the contact page. Requests may be subject to identity checks and applicable legal recordkeeping requirements."
+        ]
+      },
+      {
+        "heading": "6. Security",
+        "paragraphs": [
+          "The inquiry workflow uses server-side validation, request-size limits, same-origin checks for browser submissions, shared rate limiting, and restricted server credentials. No online service can guarantee absolute security; please avoid sending sensitive information through public forms."
+        ]
+      },
+      {
+        "heading": "7. Children and educational contexts",
+        "paragraphs": [
+          "The platform provides educational content and may be used by students. The inquiry forms are intended for people able to submit a request on their own behalf or through an authorized parent, guardian, educator, or institutional representative. Do not submit personal records or information about other students without proper authority."
+        ]
+      },
+      {
+        "heading": "8. External websites and updates",
+        "paragraphs": [
+          "Links to third-party websites are governed by those websites' own privacy practices. This notice may be updated when the platform, its service providers, or applicable requirements change. The date at the top indicates the latest revision."
+        ]
+      }
+    ],
+    "contactTitle": "Questions or privacy requests?",
+    "contactBody": "Use the contact page and choose the general inquiry option. Include enough detail for us to locate your request, but do not send passwords or sensitive identity documents."
   }
 }

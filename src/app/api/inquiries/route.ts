@@ -1,195 +1,268 @@
-import { createHash, randomBytes } from "crypto";
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { unifiedInquirySchema } from "@/lib/validation/inquiry";
 import {
   dispatchInquiryEmail,
   isEmailDispatchConfigured,
 } from "@/lib/email/send-inquiry";
+import {
+  consumeInquiryRateLimit,
+  hashRequestIp,
+  isInquiryStorageConfigured,
+  markInquiryEmailDispatched,
+  persistInquiry,
+} from "@/lib/persistence/supabase";
 
 export const dynamic = "force-dynamic";
 
-// In-memory rate limiting store: ipHash -> array of timestamps
-const rateLimitMap = new Map<string, number[]>();
+const MAX_REQUEST_BYTES = 16 * 1024;
+const RATE_LIMIT_MAX_REQUESTS = 6;
+const RATE_LIMIT_WINDOW_SECONDS = 10 * 60;
+const PRIVACY_NOTICE_VERSION = "2026-12-19";
 
-function checkRateLimit(
-  ipHash: string,
-  maxRequests = 6,
-  windowMs = 10 * 60 * 1000
-): boolean {
-  const now = Date.now();
-  const timestamps = rateLimitMap.get(ipHash) || [];
-
-  // Filter timestamps within the current sliding window
-  const activeTimestamps = timestamps.filter((t) => now - t < windowMs);
-
-  if (activeTimestamps.length >= maxRequests) {
-    return false; // Rate limited
-  }
-
-  activeTimestamps.push(now);
-  rateLimitMap.set(ipHash, activeTimestamps);
-
-  // Periodically purge stale entries if map gets large
-  if (rateLimitMap.size > 500) {
-    for (const [key, times] of rateLimitMap.entries()) {
-      const valid = times.filter((t) => now - t < windowMs);
-      if (valid.length === 0) {
-        rateLimitMap.delete(key);
-      } else {
-        rateLimitMap.set(key, valid);
-      }
-    }
-  }
-
-  return true;
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200
+): NextResponse {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
-function hashClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  const raw = forwarded || realIp || "local-client";
-  return createHash("sha256")
-    .update(`ym-platform-salt:${raw}`)
-    .digest("hex")
-    .slice(0, 32);
+function isSameOriginRequest(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+
+  // Non-browser clients may omit Origin. Browser requests must be same-origin.
+  if (!origin) {
+    return true;
+  }
+
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
 }
 
 function generateReferenceCode(): string {
   const year = new Date().getUTCFullYear();
-  const suffix = randomBytes(3).toString("hex").toUpperCase();
+  const suffix = randomBytes(5).toString("hex").toUpperCase();
   return `YM-${year}-${suffix}`;
 }
 
 export async function GET() {
-  return NextResponse.json({
+  return jsonResponse({
     ok: true,
+    storageConfigured: isInquiryStorageConfigured(),
     emailConfigured: isEmailDispatchConfigured(),
   });
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const rawBody: unknown = await request.json();
-    const parsed = unifiedInquirySchema.safeParse(rawBody);
-
-    if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      return NextResponse.json(
-        {
-          ok: false,
-          errorCode: firstIssue?.message || "serverError",
-          fieldErrors: parsed.error.flatten().fieldErrors,
-        },
-        { status: 400 }
-      );
-    }
-
-    const payload = parsed.data;
-
-    // Honeypot check: reject bots filling hidden website field
-    if (payload.website && payload.website.trim().length > 0) {
-      return NextResponse.json(
-        { ok: false, errorCode: "spamDetected" },
-        { status: 400 }
-      );
-    }
-
-    // Timing check: reject instant automated submissions (< 800ms)
-    if (
-      typeof payload.formStartedAt === "number" &&
-      Date.now() - payload.formStartedAt < 800
-    ) {
-      return NextResponse.json(
-        { ok: false, errorCode: "spamDetected" },
-        { status: 400 }
-      );
-    }
-
-    const ipHash = hashClientIp(request);
-    const isAllowed = checkRateLimit(ipHash);
-    if (!isAllowed) {
-      return NextResponse.json(
-        { ok: false, errorCode: "rateLimited" },
-        { status: 429 }
-      );
-    }
-
-    const referenceCode = generateReferenceCode();
-
-    if (payload.kind === "contact") {
-      const emailResult = await dispatchInquiryEmail({
-        referenceCode,
-        subject: `New Contact Inquiry (${payload.inquiryType}) from ${payload.fullName}`,
-        replyTo: payload.email,
-        lines: [
-          { label: "Name", value: payload.fullName },
-          { label: "Email", value: payload.email },
-          { label: "Inquiry Type", value: payload.inquiryType },
-          { label: "Locale", value: payload.locale },
-          { label: "Message", value: payload.message },
-        ],
-      });
-
-      console.log(
-        `[Inquiry Received] Ref: ${referenceCode} | Type: contact (${payload.inquiryType}) | From: ${payload.fullName} <${payload.email}> | Email Sent: ${emailResult.dispatched}`
-      );
-
-      return NextResponse.json(
-        {
-          ok: true,
-          referenceCode,
-          savedToDatabase: true,
-          emailConfigured: emailResult.configured,
-          emailDispatched: emailResult.dispatched,
-        },
-        { status: 201 }
-      );
-    }
-
-    // Institutional Inquiry
-    const emailResult = await dispatchInquiryEmail({
-      referenceCode,
-      subject: `Institutional Partnership Inquiry — ${payload.institutionName}`,
-      replyTo: payload.email,
-      lines: [
-        { label: "Institution", value: payload.institutionName },
-        { label: "Contact Person", value: payload.contactPerson },
-        { label: "Professional Email", value: payload.email },
-        { label: "Institution Type", value: payload.institutionType },
-        { label: "Target Audience", value: payload.targetAudience },
-        {
-          label: "Estimated Participants",
-          value: payload.estimatedParticipants,
-        },
-        {
-          label: "Training Interests",
-          value: payload.trainingInterests.join(", "),
-        },
-        { label: "Preferred Delivery", value: payload.preferredDelivery },
-        { label: "Preferred Date", value: payload.preferredDate || "Flexible" },
-        { label: "Requirements", value: payload.additionalRequirements },
-      ],
-    });
-
-    console.log(
-      `[Inquiry Received] Ref: ${referenceCode} | Type: institution | Institution: ${payload.institutionName} | Contact: ${payload.contactPerson} <${payload.email}> | Email Sent: ${emailResult.dispatched}`
-    );
-
-    return NextResponse.json(
-      {
-        ok: true,
-        referenceCode,
-        savedToDatabase: true,
-        emailConfigured: emailResult.configured,
-        emailDispatched: emailResult.dispatched,
-      },
-      { status: 201 }
-    );
-  } catch (err) {
-    console.error("[Inquiry Processing Error]:", err);
-    return NextResponse.json(
-      { ok: false, errorCode: "serverError" },
-      { status: 500 }
+  if (!isInquiryStorageConfigured()) {
+    return jsonResponse(
+      { ok: false, errorCode: "serviceUnavailable" },
+      503
     );
   }
+
+  if (!isSameOriginRequest(request)) {
+    return jsonResponse({ ok: false, errorCode: "requestRejected" }, 403);
+  }
+
+  const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+  if (!contentType.includes("application/json")) {
+    return jsonResponse({ ok: false, errorCode: "invalidRequest" }, 415);
+  }
+
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_REQUEST_BYTES) {
+    return jsonResponse({ ok: false, errorCode: "requestTooLarge" }, 413);
+  }
+
+  let rawBody = "";
+  try {
+    const reader = request.body?.getReader();
+
+    if (reader) {
+      const decoder = new TextDecoder();
+      let receivedBytes = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) {
+          break;
+        }
+
+        receivedBytes += value.byteLength;
+        if (receivedBytes > MAX_REQUEST_BYTES) {
+          await reader.cancel();
+          return jsonResponse(
+            { ok: false, errorCode: "requestTooLarge" },
+            413
+          );
+        }
+
+        rawBody += decoder.decode(value, { stream: true });
+      }
+
+      rawBody += decoder.decode();
+    }
+  } catch {
+    return jsonResponse({ ok: false, errorCode: "invalidRequest" }, 400);
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return jsonResponse({ ok: false, errorCode: "invalidRequest" }, 400);
+  }
+
+  const parsed = unifiedInquirySchema.safeParse(body);
+
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    return jsonResponse(
+      {
+        ok: false,
+        errorCode: firstIssue?.message || "serverError",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      },
+      400
+    );
+  }
+
+  const payload = parsed.data;
+
+  if (payload.website && payload.website.trim().length > 0) {
+    return jsonResponse({ ok: false, errorCode: "spamDetected" }, 400);
+  }
+
+  if (
+    typeof payload.formStartedAt === "number" &&
+    Date.now() - payload.formStartedAt < 800
+  ) {
+    return jsonResponse({ ok: false, errorCode: "spamDetected" }, 400);
+  }
+
+  const ipHash = hashRequestIp(request);
+  let rateLimitAllowed: boolean;
+
+  try {
+    rateLimitAllowed = await consumeInquiryRateLimit(
+      ipHash,
+      RATE_LIMIT_MAX_REQUESTS,
+      RATE_LIMIT_WINDOW_SECONDS
+    );
+  } catch {
+    console.error("[Inquiry] Rate-limit service unavailable.");
+    return jsonResponse(
+      { ok: false, errorCode: "serviceUnavailable" },
+      503
+    );
+  }
+
+  if (!rateLimitAllowed) {
+    return jsonResponse({ ok: false, errorCode: "rateLimited" }, 429);
+  }
+
+  const referenceCode = generateReferenceCode();
+  const {
+    website: _website,
+    formStartedAt: _formStartedAt,
+    ...storedPayload
+  } = payload;
+
+  try {
+    await persistInquiry({
+      referenceCode,
+      kind: payload.kind,
+      locale: payload.locale,
+      payload: storedPayload,
+      ipHash,
+      privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
+    });
+  } catch {
+    // Do not log request data or contact details.
+    console.error("[Inquiry] Durable inquiry insert failed.");
+    return jsonResponse(
+      { ok: false, errorCode: "serviceUnavailable" },
+      503
+    );
+  }
+
+  let emailDispatched = false;
+
+  if (isEmailDispatchConfigured()) {
+    const emailResult =
+      payload.kind === "contact"
+        ? await dispatchInquiryEmail({
+            referenceCode,
+            subject: `New Contact Inquiry (${payload.inquiryType})`,
+            replyTo: payload.email,
+            lines: [
+              { label: "Name", value: payload.fullName },
+              { label: "Email", value: payload.email },
+              { label: "Inquiry Type", value: payload.inquiryType },
+              { label: "Locale", value: payload.locale },
+              { label: "Message", value: payload.message },
+            ],
+          })
+        : await dispatchInquiryEmail({
+            referenceCode,
+            subject: "New Institutional Partnership Inquiry",
+            replyTo: payload.email,
+            lines: [
+              { label: "Institution", value: payload.institutionName },
+              { label: "Contact Person", value: payload.contactPerson },
+              { label: "Professional Email", value: payload.email },
+              { label: "Institution Type", value: payload.institutionType },
+              { label: "Target Audience", value: payload.targetAudience },
+              {
+                label: "Estimated Participants",
+                value: payload.estimatedParticipants,
+              },
+              {
+                label: "Training Interests",
+                value: payload.trainingInterests.join(", "),
+              },
+              { label: "Preferred Delivery", value: payload.preferredDelivery },
+              { label: "Preferred Date", value: payload.preferredDate || "Flexible" },
+              { label: "Requirements", value: payload.additionalRequirements },
+            ],
+          });
+
+    emailDispatched = emailResult.dispatched;
+
+    if (emailDispatched) {
+      try {
+        await markInquiryEmailDispatched(referenceCode);
+      } catch {
+        // The stored inquiry remains valid even if this bookkeeping update fails.
+        console.error("[Inquiry] Email status update failed.", { referenceCode });
+      }
+    }
+  }
+
+  console.info("[Inquiry] Stored.", {
+    referenceCode,
+    kind: payload.kind,
+    emailDispatched,
+  });
+
+  return jsonResponse(
+    {
+      ok: true,
+      referenceCode,
+      savedToDatabase: true,
+      emailConfigured: isEmailDispatchConfigured(),
+      emailDispatched,
+    },
+    201
+  );
 }

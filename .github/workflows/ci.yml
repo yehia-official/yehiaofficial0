@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck & production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node -e 'const report = require(process.env.RUNNER_TEMP + "/npm-audit.json"); const counts = report.metadata?.vulnerabilities ?? {}; console.log("Dependency audit:", JSON.stringify(counts)); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) { console.log(`${name}: ${item.severity}; direct=${item.isDirect}; fixAvailable=${JSON.stringify(item.fixAvailable)}`); }'
+
+      - name: Block critical and high dependency advisories
+        run: |
+          node - <<'NODE'
+          const report = require(process.env.RUNNER_TEMP + "/npm-audit.json");
+          const counts = report.metadata?.vulnerabilities ?? {};
+          const critical = counts.critical ?? 0;
+          const high = counts.high ?? 0;
+
+          if (critical > 0 || high > 0) {
+            console.error(`Blocking this build: ${critical} critical and ${high} high dependency advisories remain.`);
+            process.exit(1);
+          }
+
+          console.log("No critical or high dependency advisories found.");
+          NODE
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build production application
+        run: npm run build

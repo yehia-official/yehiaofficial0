@@ -20,6 +20,7 @@ import { FaqSection } from "@/components/audience/faq-section";
 import { institutionsPageContent } from "@/content/audience/pages-data";
 import { getTrainingPrograms } from "@/content/training/programs";
 import { isEmailDispatchConfigured } from "@/lib/email/send-inquiry";
+import { isInquiryStorageConfigured } from "@/lib/persistence/supabase";
 import { buildLocalizedMetadata } from "@/lib/seo/metadata";
 import type { SupportedLocale } from "@/types";
 
@@ -60,6 +61,7 @@ export default async function InstitutionsPage({
     title: p.title,
   }));
   const emailConfigured = isEmailDispatchConfigured();
+  const storageConfigured = isInquiryStorageConfigured();
 
   return (
     <>
@@ -258,6 +260,7 @@ export default async function InstitutionsPage({
           <InstitutionalInquiryForm
             availablePrograms={allPrograms}
             emailConfigured={emailConfigured}
+            storageConfigured={storageConfigured}
           />
         </div>
       </section>

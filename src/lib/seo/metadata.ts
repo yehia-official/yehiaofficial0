@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Resource, SupportedLocale, TrainingProgram } from "@/types";
 import { getSiteUrl } from "@/lib/utils";
 import { siteConfig } from "@/content/profile/site-config";
+import type { SocialLinkItem } from "@/types";
 
 type BuildPageMetadataParams = {
   locale: SupportedLocale;
@@ -138,7 +139,6 @@ export function buildLocalizedMetadata({
       title,
       description,
       images: [resolvedOgImage],
-      creator: "@yehiamohammed",
     },
   };
 }
@@ -154,10 +154,9 @@ export function buildPersonJsonLd(locale: SupportedLocale) {
     description: siteConfig.supportingMessage[locale],
     url: `${baseUrl}/${locale}`,
     image: `${baseUrl}/images/profile/yehia-hero.jpg`,
-    sameAs: [
-      `${baseUrl}/${locale}/about`,
-      `${baseUrl}/${locale}/contact`,
-    ],
+    sameAs: (siteConfig.socialLinks as SocialLinkItem[])
+      .filter((link) => link.status === "verified" && typeof link.url === "string")
+      .flatMap((link) => (link.url ? [link.url] : [])),
     knowsAbout: [
       "Artificial Intelligence in Education",
       "Generative AI Workshops",
