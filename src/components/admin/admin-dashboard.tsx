@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { InquiryReplyPanel } from "./inquiry-reply-panel";
 import {
   Activity,
   AlertCircle,
@@ -1000,6 +1001,15 @@ export function AdminDashboard() {
                     )}
                     {selected.email_dispatched ? copy.emailSent : copy.emailNotSent}
                   </div>
+
+                  <InquiryReplyPanel
+                    inquiryId={selected.id}
+                    referenceCode={selected.reference_code}
+                    recipient={getEmail(selected)}
+                    recipientName={getName(selected)}
+                    locale={selected.locale}
+                    isArabic={isArabic}
+                  />
 
                   <div className="border-t border-[#F0EAF7] pt-5">
                     <div className="grid grid-cols-2 gap-3">
