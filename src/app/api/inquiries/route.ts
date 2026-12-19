@@ -1,10 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { unifiedInquirySchema } from "@/lib/validation/inquiry";
+import { buildInquiryNotificationContent } from "@/lib/email/inquiry-notification";
 import {
   dispatchInquiryEmail,
   isEmailDispatchConfigured,
 } from "@/lib/email/send-inquiry";
+import {
+  enqueueNewInquiryAutomationNotification,
+  markNewInquiryAutomationNotificationSent,
+} from "@/lib/persistence/automation";
 import {
   consumeInquiryRateLimit,
   hashRequestIp,
@@ -197,45 +202,32 @@ export async function POST(request: NextRequest) {
   }
 
   let emailDispatched = false;
+  let emailQueued = false;
 
-  if (isEmailDispatchConfigured()) {
-    const emailResult =
-      payload.kind === "contact"
-        ? await dispatchInquiryEmail({
-            referenceCode,
-            subject: `New Contact Inquiry (${payload.inquiryType})`,
-            replyTo: payload.email,
-            lines: [
-              { label: "Name", value: payload.fullName },
-              { label: "Email", value: payload.email },
-              { label: "Inquiry Type", value: payload.inquiryType },
-              { label: "Locale", value: payload.locale },
-              { label: "Message", value: payload.message },
-            ],
-          })
-        : await dispatchInquiryEmail({
-            referenceCode,
-            subject: "New Institutional Partnership Inquiry",
-            replyTo: payload.email,
-            lines: [
-              { label: "Institution", value: payload.institutionName },
-              { label: "Contact Person", value: payload.contactPerson },
-              { label: "Professional Email", value: payload.email },
-              { label: "Institution Type", value: payload.institutionType },
-              { label: "Target Audience", value: payload.targetAudience },
-              {
-                label: "Estimated Participants",
-                value: payload.estimatedParticipants,
-              },
-              {
-                label: "Training Interests",
-                value: payload.trainingInterests.join(", "),
-              },
-              { label: "Preferred Delivery", value: payload.preferredDelivery },
-              { label: "Preferred Date", value: payload.preferredDate || "Flexible" },
-              { label: "Requirements", value: payload.additionalRequirements },
-            ],
-          });
+  // The database trigger inserts the outbox row in the same transaction as
+  // the inquiry. This idempotent RPC also covers environments where the
+  // trigger was installed separately during a phased deployment.
+  try {
+    await enqueueNewInquiryAutomationNotification(referenceCode);
+    emailQueued = true;
+  } catch {
+    // Backward-compatible fallback for deployments that have not applied
+    // the automation migration yet. The sender uses the same idempotency key
+    // as the worker, so an uncertain queue/fallback overlap cannot duplicate
+    // a new-inquiry email inside Resend's idempotency window.
+    console.info("[Inquiry] Automation outbox unavailable; using direct email fallback.");
+  }
+
+  if (!emailQueued && isEmailDispatchConfigured()) {
+    const content = buildInquiryNotificationContent(
+      payload.kind,
+      storedPayload,
+      payload.locale
+    );
+    const emailResult = await dispatchInquiryEmail({
+      referenceCode,
+      ...content,
+    });
 
     emailDispatched = emailResult.dispatched;
 
@@ -243,8 +235,19 @@ export async function POST(request: NextRequest) {
       try {
         await markInquiryEmailDispatched(referenceCode);
       } catch {
-        // The stored inquiry remains valid even if this bookkeeping update fails.
         console.error("[Inquiry] Email status update failed.", { referenceCode });
+      }
+
+      // If the outbox migration was partially applied, avoid a second send
+      // by marking its already-created record as sent. Failure here is safe:
+      // the worker uses the same Resend idempotency key.
+      try {
+        await markNewInquiryAutomationNotificationSent({
+          referenceCode,
+          providerMessageId: emailResult.providerMessageId,
+        });
+      } catch {
+        // No outbox row exists on pre-migration deployments.
       }
     }
   }
