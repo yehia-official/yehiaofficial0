@@ -9,7 +9,7 @@ import {
   useTransform,
   useReducedMotion,
 } from "framer-motion";
-import { Sparkles, Star, ArrowDownRight, Camera } from "lucide-react";
+import { Sparkles, Star, Camera } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/types";
@@ -48,7 +48,6 @@ export function PortraitFrame({
   priority = false,
   className,
 }: PortraitFrameProps) {
-  const isAr = locale === "ar";
   const copy = COPY[locale];
   const stageRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
