@@ -35,9 +35,6 @@ function toLocalDateTime(value: string | number): string {
   return local.toISOString().slice(0, 16);
 }
 
-function getDefaultDate(): string {
-  return toLocalDateTime(Date.now() + 24 * 60 * 60 * 1000);
-}
 
 export function InquiryFollowUpPanel({
   inquiryId,
@@ -45,7 +42,8 @@ export function InquiryFollowUpPanel({
   onChanged,
 }: Props) {
   const [items, setItems] = useState<FollowUp[]>([]);
-  const [scheduledFor, setScheduledFor] = useState(getDefaultDate);
+  const [scheduledFor, setScheduledFor] = useState("");
+  const [minimumDate, setMinimumDate] = useState("");
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -144,7 +142,10 @@ export function InquiryFollowUpPanel({
   useEffect(() => {
     let active = true;
     const timer = window.setTimeout(() => {
-      if (active) void loadFollowUps();
+      if (active) {
+        setMinimumDate(toLocalDateTime(Date.now()));
+        void loadFollowUps();
+      }
     }, 0);
 
     return () => {
@@ -298,7 +299,7 @@ export function InquiryFollowUpPanel({
           <input
             type="datetime-local"
             required
-            min={toLocalDateTime(Date.now())}
+            min={minimumDate || undefined}
             value={scheduledFor}
             onChange={(event) => setScheduledFor(event.target.value)}
             className="w-full rounded-xl border border-[#E7DFF4] bg-white px-3 py-3 text-sm font-semibold text-[#55416F] outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
