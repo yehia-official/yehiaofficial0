@@ -66,7 +66,8 @@ Create a Supabase project, then configure these server-side environment variable
 Apply all three SQL migrations in order using the Supabase SQL Editor, or apply them through the Supabase CLI:
 
 1. [`20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql)
-2. [`20261219010000_create_admin_crm.sql`](./supabase/migrations/20261219010000_create_admin_crm.sql)\n3. [`20261219020000_create_admin_messaging.sql`](./supabase/migrations/20261219020000_create_admin_messaging.sql)
+2. [`20261219010000_create_admin_crm.sql`](./supabase/migrations/20261219010000_create_admin_crm.sql)
+3. [`20261219020000_create_admin_messaging.sql`](./supabase/migrations/20261219020000_create_admin_messaging.sql)
 
 The first migration creates durable inquiry storage and shared public-form rate limiting. The second adds CRM statuses, priorities, internal notes, a private audit trail, admin-login rate limiting, and server-only RPC functions. The third adds private outbound-message history and service-role-only RPCs for idempotent message preparation, provider-result recording, and history retrieval.
 
@@ -89,7 +90,9 @@ Set the following variables to forward stored inquiry notifications and enable o
 
 - `RESEND_API_KEY`
 - `CONTACT_EMAIL`
-- `RESEND_FROM_EMAIL` — required when email is enabled; use a sender/domain verified with Resend.\n\nNew inquiry notifications require all three values. Outbound CRM replies require `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; `CONTACT_EMAIL` is optional and is used as the reply-to address when valid.
+- `RESEND_FROM_EMAIL` — required when email is enabled; use a sender/domain verified with Resend.
+
+New inquiry notifications require all three values. Outbound CRM replies require `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; `CONTACT_EMAIL` is optional and is used as the reply-to address when valid.
 
 Email is a notification channel, not the system of record. A request is reported as received only after the database insert succeeds. If Resend is not configured or temporarily fails, the inquiry remains stored and the response clearly reports that no email was dispatched.
 
