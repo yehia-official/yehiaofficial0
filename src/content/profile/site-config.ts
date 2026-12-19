@@ -36,29 +36,38 @@ export const siteConfig = {
     aboutPortraitExpectedFile: "public/images/profile/yehia-about.jpg",
   },
   contact: {
-    // Set real public contact email here when ready; never invent an email address
-    publicEmail: null as string | null,
-    emailStatus: "placeholder" as "verified" | "placeholder",
+    publicEmail: "yehiaofficial10@gmail.com",
+    emailStatus: "verified" as "verified" | "placeholder",
   },
   socialLinks: [
     {
       id: "linkedin",
       label: "LinkedIn",
-      url: null,
-      status: "placeholder",
+      url: "https://www.linkedin.com/in/yehia-mohammed-1518a1222",
+      status: "verified",
       placeholderNote: {
-        en: "Official LinkedIn URL pending configuration",
-        ar: "رابط LinkedIn الرسمي قيد الإضافة في ملف الإعدادات",
+        en: "Official LinkedIn profile",
+        ar: "الحساب الرسمي على LinkedIn",
       },
     },
     {
       id: "github",
       label: "GitHub",
-      url: null,
-      status: "placeholder",
+      url: "https://github.com/yehia-official",
+      status: "verified",
       placeholderNote: {
-        en: "Official GitHub URL pending configuration",
-        ar: "رابط GitHub الرسمي قيد الإضافة في ملف الإعدادات",
+        en: "Official GitHub profile",
+        ar: "الحساب الرسمي على GitHub",
+      },
+    },
+    {
+      id: "youtube",
+      label: "YouTube",
+      url: "https://www.youtube.com/@yehia-official",
+      status: "verified",
+      placeholderNote: {
+        en: "Official YouTube channel",
+        ar: "القناة الرسمية على YouTube",
       },
     },
   ] satisfies SocialLinkItem[],
