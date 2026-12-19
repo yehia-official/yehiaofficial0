@@ -33,6 +33,14 @@ export type AdminInquirySummary = {
   institution: number;
 };
 
+export type AdminInquiryEvent = {
+  id: string;
+  actor_email: string;
+  action: "updated";
+  changes: Record<string, unknown>;
+  created_at: string;
+};
+
 type ListInquiriesInput = {
   status: InquiryStatus | "all";
   kind: InquiryKind | "all";
@@ -150,5 +158,15 @@ export async function updateAdminInquiry(input: {
     p_priority: input.priority,
     p_internal_note: input.internalNote,
     p_actor_email: input.actorEmail,
+  });
+}
+
+export async function listAdminInquiryEvents(
+  inquiryId: string,
+  limit = 25
+): Promise<AdminInquiryEvent[]> {
+  return callRpc<AdminInquiryEvent[]>("admin_list_inquiry_events", {
+    p_inquiry_id: inquiryId,
+    p_limit: limit,
   });
 }
