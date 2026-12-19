@@ -202,6 +202,7 @@ create or replace function public.admin_list_inquiry_messages(
 )
 returns table (
   id uuid,
+  request_key uuid,
   inquiry_id uuid,
   actor_email text,
   recipient_email text,
@@ -220,6 +221,7 @@ set search_path = pg_catalog, public
 as $function$
   select
     m.id,
+    m.request_key,
     m.inquiry_id,
     m.actor_email,
     m.recipient_email,
