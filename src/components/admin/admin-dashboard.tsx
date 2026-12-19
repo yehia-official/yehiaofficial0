@@ -829,7 +829,7 @@ export function AdminDashboard() {
                     </a>
                   )}
 
-                  {selected.payload.trainingInterests && (
+                  {Array.isArray(selected.payload.trainingInterests) && selected.payload.trainingInterests.length > 0 && (
                     <div>
                       <p className="text-[11px] font-bold text-[#8A7BA2]">{copy.trainingInterests}</p>
                       <p className="mt-1 text-sm font-semibold leading-6 text-[#30204B]">
