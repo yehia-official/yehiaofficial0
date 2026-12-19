@@ -15,6 +15,7 @@ type MessageStatus = "pending" | "sent" | "failed" | "unknown";
 
 type InquiryMessage = {
   id: string;
+  request_key: string;
   actor_email: string;
   recipient_email: string;
   subject: string;
@@ -223,8 +224,22 @@ export function InquiryReplyPanel({
       };
 
       if (!response.ok || !data.ok) throw new Error("history_unavailable");
+      const loadedMessages = data.messages ?? [];
+      const unresolvedMessage = loadedMessages.find(
+        (message) => message.status === "pending" || message.status === "unknown"
+      );
+
       setConfigured(Boolean(data.configured));
-      setMessages(data.messages ?? []);
+      setMessages(loadedMessages);
+
+      if (unresolvedMessage) {
+        requestKeyRef.current = unresolvedMessage.request_key;
+        setSubject(unresolvedMessage.subject);
+        setBody(unresolvedMessage.body);
+        setTemplateId("");
+      } else {
+        requestKeyRef.current = null;
+      }
     } catch {
       setHistoryError(copy.unavailable);
     } finally {
