@@ -97,12 +97,13 @@ async function authRequest<T>(
 
   const response = await fetch(`${config.url}/auth/v1/${path}`, {
     ...init,
-    headers: {
-      apikey: config.publishableKey,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      ...init.headers,
-    },
+    headers: (() => {
+      const requestHeaders = new Headers(init.headers);
+      requestHeaders.set("apikey", config.publishableKey);
+      requestHeaders.set("Content-Type", "application/json");
+      requestHeaders.set("Accept", "application/json");
+      return requestHeaders;
+    })(),
     cache: "no-store",
     signal: AbortSignal.timeout(8_000),
   });
