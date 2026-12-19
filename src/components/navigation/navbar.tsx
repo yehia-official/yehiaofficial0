@@ -70,7 +70,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-3 z-50 px-3 pt-2.5 sm:px-5">
+    <header className="sticky top-0 z-50 border-b border-[#E9E3EF] bg-white/95 px-4 backdrop-blur-xl sm:px-6">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-[#7C3AED] focus:px-4 focus:py-2.5 focus:text-sm focus:font-extrabold focus:text-white"
@@ -82,14 +82,14 @@ export function Navbar() {
         initial={prefersReducedMotion ? false : { y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
-        className="relative mx-auto flex h-16 max-w-7xl items-center justify-between overflow-hidden rounded-[20px] border-2 border-[#1A0B33]/12 bg-white/90 px-3.5 shadow-[0_14px_34px_-18px_rgba(26,11,51,0.28)] backdrop-blur-xl sm:px-5 lg:h-[70px]"
+        className="relative mx-auto flex h-[68px] max-w-7xl items-center justify-between bg-transparent px-0 lg:h-[76px]"
       >
         {/* Live Scroll Progress Bar at bottom edge of floating navbar */}
         {!prefersReducedMotion && (
           <motion.div
             aria-hidden="true"
             style={{ scaleX }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[#7C3AED] rtl:origin-right"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-[#7C3AED] rtl:origin-right"
           />
         )}
 
@@ -105,15 +105,15 @@ export function Navbar() {
             }
             whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
             transition={{ type: "spring", stiffness: 400, damping: 16 }}
-            className="grid h-10 w-10 -rotate-6 place-items-center rounded-[12px] border-2 border-[#1A0B33] bg-[#7C3AED] text-base font-black tracking-tight text-white shadow-[2px_2px_0_#1A0B33]"
+            className="grid h-9 w-9 place-items-center rounded-[9px] bg-[#1A0B33] text-sm font-bold tracking-tight text-white"
           >
             YH.
           </motion.span>
           <span className="leading-none">
             <span className="block text-[15px] font-black tracking-tight text-[#1A0B33] sm:text-[17px]">
-              YEHIA MOHAMMED
+              Yehia Mohammed
             </span>
-            <small className="mt-1 block text-[9.5px] font-extrabold tracking-[0.18em] text-[#7C3AED] uppercase">
+            <small className="mt-1 block text-[9px] font-bold tracking-[0.14em] text-[#7C3AED] uppercase">
               AI IN EDUCATION
             </small>
           </span>
@@ -205,7 +205,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#1A0B33] bg-white text-[#1A0B33] transition-colors hover:bg-[#F7F3FC]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#DED5E8] bg-white text-[#1A0B33] transition-colors hover:bg-[#F7F3FC]"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -225,7 +225,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="mx-auto mt-2 max-w-7xl rounded-[22px] border-2 border-[#1A0B33] bg-white p-4 shadow-[6px_6px_0_#1A0B33] lg:hidden"
+            className="mx-auto mt-2 max-w-7xl rounded-xl border border-[#E5DDEC] bg-white p-3 shadow-[0_16px_32px_-26px_rgba(26,11,51,0.35)] lg:hidden"
           >
             <nav aria-label="Mobile" className="flex flex-col gap-1">
               {navItems.map((item, idx) => {

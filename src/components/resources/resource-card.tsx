@@ -22,8 +22,8 @@ export function ResourceCard({ resource }: ResourceCardProps) {
     : null;
 
   return (
-    <TiltCard maxTilt={5} className="h-full rounded-[22px]">
-      <article className="group flex h-full flex-col overflow-hidden rounded-[22px] border-2 border-[#E7DFF4] bg-white transition-all duration-300 hover:border-[#1A0B33] hover:shadow-[7px_7px_0_#1A0B33]">
+    <TiltCard maxTilt={1} className="h-full rounded-2xl">
+      <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E1EC] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#B8A4D2] hover:shadow-[0_18px_36px_-30px_rgba(26,11,51,0.38)]">
         <Link
           href={`/resources/${resource.slug}`}
           className="block overflow-hidden border-b border-[#E7DFF4]"

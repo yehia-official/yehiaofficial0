@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Inter, IBM_Plex_Sans_Arabic, Cairo } from "next/font/google";
+import { Inter, IBM_Plex_Sans_Arabic, Cairo, Space_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -12,6 +12,12 @@ import "../globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -56,7 +62,7 @@ export default async function LocaleLayout({
       lang={locale}
       dir={dir}
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${ibmPlexArabic.variable} ${cairo.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${ibmPlexArabic.variable} ${cairo.variable}`}
     >
       <head>
         <meta name="theme-color" content="#120826" />

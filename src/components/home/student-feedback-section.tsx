@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Star,
   CheckCircle2,
   MessageSquareQuote,
   Camera,
@@ -45,13 +44,7 @@ export function StudentFeedbackSection({
       : testimonials.filter((t) => t.tag === activeTag || (activeTag === "university" && !t.tag));
 
   return (
-    <section className="relative overflow-hidden border-t-2 border-[#1A0B33] bg-[#FAF8FE] py-20 sm:py-28">
-      {/* Decorative Background Elements */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(#7C3AED_0.75px,transparent_0.75px)] [background-size:24px_24px] opacity-15"
-      />
-
+    <section className="relative overflow-hidden border-y border-[#E8E1EC] bg-[#FAF8FC] py-20 sm:py-28">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="mx-auto max-w-2xl text-center">
@@ -108,24 +101,21 @@ export function StudentFeedbackSection({
         {/* Feedback Cards Grid */}
         <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => (
-            <TiltCard key={item.id} maxTilt={4} className="h-full">
-              <div className="group relative flex h-full flex-col justify-between rounded-[24px] border-2 border-[#1A0B33] bg-white p-6 shadow-[6px_6px_0_#1A0B33] transition-all duration-300 hover:shadow-[10px_10px_0_#7C3AED] sm:p-7">
+            <TiltCard key={item.id} maxTilt={1} className="h-full">
+              <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-[#E8E1EC] bg-white p-6 shadow-[0_12px_34px_-28px_rgba(26,11,51,0.25)] transition-colors duration-200 hover:border-[#B8A4D2] sm:p-7">
                 {/* Card Top: Rating Stars + Verified Badge */}
                 <div>
                   <div className="flex items-center justify-between gap-2 border-b border-[#F0EAF8] pb-4">
-                    <div className="flex items-center gap-1 text-amber-400">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="h-4 w-4 fill-amber-400 text-amber-400"
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                      <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" />
-                      <span>{isAr ? "موثّق" : "Verified"}</span>
+                    <span className="text-xs font-semibold text-[#80758B]">
+                      {item.source === "linkedin"
+                        ? "LinkedIn feedback"
+                        : isAr
+                          ? "رسالة من أحد المشاركين"
+                          : "Participant message"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5D8B6B]">
+                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{isAr ? "موثّق" : "Verified source"}</span>
                     </span>
                   </div>
 
