@@ -362,6 +362,7 @@ declare
   );
 begin
   if p_notification_id is null
+     or p_outcome is null
      or p_outcome not in ('sent', 'failed', 'unknown') then
     raise exception 'invalid_notification_result' using errcode = '22023';
   end if;
