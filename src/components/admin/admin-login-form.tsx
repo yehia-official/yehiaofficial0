@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 
 export function AdminLoginForm() {
@@ -140,13 +141,13 @@ export function AdminLoginForm() {
 
       <section className="relative w-full max-w-md">
         <div className="mb-7 flex items-center justify-between">
-          <a
+          <Link
             href="/ar"
             className="inline-flex items-center gap-2 text-sm font-semibold text-white/65 transition hover:text-white"
           >
             {isArabic ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
             {copy.back}
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => setLanguage(isArabic ? "en" : "ar")}
