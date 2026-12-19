@@ -110,6 +110,11 @@ export function AdminDashboard() {
   const router = useRouter();
   const [language, setLanguage] = useState<"ar" | "en">("ar");
   const isArabic = language === "ar";
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+  }, [language, isArabic]);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [items, setItems] = useState<Inquiry[]>([]);
