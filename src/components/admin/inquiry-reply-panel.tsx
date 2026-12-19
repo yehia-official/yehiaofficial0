@@ -163,6 +163,7 @@ export function InquiryReplyPanel({
         pending: "نتيجة الإرسال غير مؤكدة. أعد المحاولة بنفس المحتوى لتجنب رسالة مكررة.",
         failed: "لم يقبل مزود البريد الرسالة. راجع الإعدادات وحاول مرة أخرى.",
         networkError: "تعذّر تأكيد النتيجة. أعد المحاولة بنفس المحتوى.",
+        idempotencyExpired: "مرّت نافذة منع التكرار. راجع سجل Resend أولاً قبل إنشاء رسالة جديدة حتى لا يتكرر الإرسال.",
         sent: "قبلها مزود البريد",
         failedLabel: "فشل الإرسال",
         pendingLabel: "قيد التأكيد",
@@ -190,6 +191,7 @@ export function InquiryReplyPanel({
         pending: "The send result is uncertain. Retry with the same content to avoid a duplicate email.",
         failed: "The email provider rejected the message. Check configuration and try again.",
         networkError: "The result could not be confirmed. Retry with the same content.",
+        idempotencyExpired: "The safe retry window has passed. Check Resend's email logs before creating a new message to avoid a duplicate.",
         sent: "Accepted by provider",
         failedLabel: "Send failed",
         pendingLabel: "Awaiting confirmation",
@@ -301,6 +303,11 @@ export function InquiryReplyPanel({
 
       if (data.error === "email_result_unknown" || data.error === "message_history_pending") {
         setFeedback({ kind: "info", text: copy.pending });
+        return;
+      }
+
+      if (data.error === "idempotency_window_expired") {
+        setFeedback({ kind: "info", text: copy.idempotencyExpired });
         return;
       }
 
