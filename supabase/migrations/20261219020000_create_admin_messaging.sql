@@ -50,7 +50,7 @@ begin
      or length(btrim(p_actor_email)) = 0
      or length(p_subject) < 1
      or length(p_subject) > 180
-     or p_subject ~ E'[\\r\\n]'
+     or p_subject ~ E'[\r\n]'
      or length(p_body) < 1
      or length(p_body) > 12000 then
     raise exception 'invalid_message' using errcode = '22023';
@@ -72,7 +72,7 @@ begin
     raise exception 'inquiry_not_found' using errcode = 'P0002';
   end if;
 
-  if v_recipient_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$' then
+  if v_recipient_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then
     raise exception 'recipient_email_invalid' using errcode = '22023';
   end if;
 
