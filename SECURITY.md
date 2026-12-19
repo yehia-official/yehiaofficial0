@@ -20,6 +20,7 @@ Security reports are welcome for vulnerabilities in components maintained in thi
 - Database access controls, migrations, and server-side RPC functions.
 - Outbound email handling and message-history workflows.
 - Follow-up scheduling, rescheduling, completion, and private CRM history.
+- Automated notification outbox processing, cron-worker authorization, retry state, and GitHub Actions scheduling.
 - Application dependencies or GitHub Actions workflows where a practical impact on this project can be demonstrated.
 
 Issues belonging solely to Supabase, Resend, Vercel, GitHub, or another third-party service should be reported to that provider as well. A third-party issue is in scope here only when this project introduces a separate, demonstrable vulnerability.
@@ -70,8 +71,9 @@ Anyone deploying a copy of this project is responsible for:
 
 - Keeping Supabase Secret API keys, Resend API keys, and other credentials in server-side environment variables.
 - Disabling public Supabase Auth sign-ups for the admin workspace and maintaining a minimal `ADMIN_EMAILS` allowlist.
-- Applying all database migrations and preserving their access-control grants, including the private follow-up table and service-role-only RPC permissions.
-- Restricting access to inquiry, message, and follow-up data and defining an appropriate retention policy.
+- Applying all database migrations and preserving their access-control grants, including the private follow-up and automation outbox tables and service-role-only RPC permissions.
+- Keeping `AUTOMATION_CRON_SECRET` server-side in Vercel and in GitHub Actions repository secrets. Use the same high-entropy value in both places, rotate it after suspected exposure, and never place it in client-side variables, source control, URLs, or logs.
+- Restricting access to inquiry, message, follow-up, and notification data and defining an appropriate retention policy.
 - Keeping dependencies and deployment infrastructure updated.
 
 The repository's security controls reduce risk but do not guarantee that every deployment or third-party integration is secure.
