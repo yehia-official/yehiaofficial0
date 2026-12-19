@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -60,6 +61,14 @@ type Summary = {
   urgent: number;
   contact: number;
   institution: number;
+};
+
+type ActivityEvent = {
+  id: string;
+  actor_email: string;
+  action: "updated";
+  changes: Record<string, unknown>;
+  created_at: string;
 };
 
 type AdminUser = { id: string; email: string };
@@ -134,6 +143,10 @@ export function AdminDashboard() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [activity, setActivity] = useState<ActivityEvent[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityError, setActivityError] = useState("");
+  const activityRequestRef = useRef(0);
 
   const copy = useMemo(
     () =>
@@ -196,6 +209,14 @@ export function AdminDashboard() {
             signOutError: "تعذّر تسجيل الخروج.",
             noEmail: "لا يوجد بريد مسجل",
             close: "إغلاق التفاصيل",
+            activity: "سجل التعديلات",
+            activityLoading: "جارٍ تحميل السجل...",
+            activityEmpty: "لا توجد تعديلات مسجلة حتى الآن.",
+            activityError: "تعذّر تحميل سجل التعديلات.",
+            statusChanged: "تغيير الحالة",
+            priorityChanged: "تغيير الأولوية",
+            noteChanged: "تحديث الملاحظة الداخلية",
+            by: "بواسطة",
             overview: "نظرة عامة",
             authorized: "دخول مصرح",
             loading: "جارٍ تحميل مساحة الإدارة...",
@@ -258,6 +279,14 @@ export function AdminDashboard() {
             signOutError: "Could not sign out.",
             noEmail: "No email supplied",
             close: "Close details",
+            activity: "Activity history",
+            activityLoading: "Loading activity...",
+            activityEmpty: "No changes have been recorded yet.",
+            activityError: "Could not load activity history.",
+            statusChanged: "Status changed",
+            priorityChanged: "Priority changed",
+            noteChanged: "Internal note updated",
+            by: "by",
             overview: "Overview",
             authorized: "Authorized access",
             loading: "Loading your admin workspace...",
@@ -389,6 +418,46 @@ export function AdminDashboard() {
   const selected = items.find((item) => item.id === selectedId) ?? null;
   const pageCount = Math.max(1, Math.ceil(total / 25));
 
+  const loadActivity = async (inquiryId: string) => {
+    const requestId = ++activityRequestRef.current;
+    setActivity([]);
+    setActivityError("");
+    setActivityLoading(true);
+
+    try {
+      const response = await fetch(
+        `/api/admin/inquiries/${encodeURIComponent(inquiryId)}/events`,
+        { cache: "no-store" }
+      );
+
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        events?: ActivityEvent[];
+      };
+
+      if (!response.ok || !data.ok) {
+        throw new Error("activity_failed");
+      }
+
+      if (requestId === activityRequestRef.current) {
+        setActivity(data.events ?? []);
+      }
+    } catch {
+      if (requestId === activityRequestRef.current) {
+        setActivityError(copy.activityError);
+      }
+    } finally {
+      if (requestId === activityRequestRef.current) {
+        setActivityLoading(false);
+      }
+    }
+  };
+
   const selectInquiry = (item: Inquiry) => {
     setSelectedId(item.id);
     setEditStatus(item.status);
@@ -396,6 +465,7 @@ export function AdminDashboard() {
     setInternalNote(item.internal_note ?? "");
     setNotice("");
     setError("");
+    void loadActivity(item.id);
   };
 
   const saveInquiry = async () => {
@@ -427,6 +497,7 @@ export function AdminDashboard() {
 
       setNotice(copy.saved);
       await loadData();
+      await loadActivity(selected.id);
     } catch {
       setError(copy.updateError);
     } finally {
@@ -805,7 +876,13 @@ export function AdminDashboard() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(null)}
+                      onClick={() => {
+                        setSelectedId(null);
+                        activityRequestRef.current += 1;
+                        setActivity([]);
+                        setActivityError("");
+                        setActivityLoading(false);
+                      }}
                       aria-label={copy.close}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#8A7BA2] hover:bg-white hover:text-[#30204B]"
                     >
@@ -842,6 +919,71 @@ export function AdminDashboard() {
                       </p>
                     </div>
                   )}
+
+                  <section className="rounded-2xl border border-[#E7DFF4] bg-[#FCFAFE] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="text-xs font-black text-[#55416F]">
+                        {copy.activity}
+                      </h3>
+                      {activityLoading && (
+                        <Loader2 size={14} className="animate-spin text-violet-600" />
+                      )}
+                    </div>
+
+                    {activityError && (
+                      <p role="alert" className="mt-3 text-xs leading-5 text-rose-700">
+                        {activityError}
+                      </p>
+                    )}
+
+                    {!activityLoading && !activityError && activity.length === 0 && (
+                      <p className="mt-3 text-xs leading-5 text-[#9A8CAF]">
+                        {copy.activityEmpty}
+                      </p>
+                    )}
+
+                    {activity.length > 0 && (
+                      <ol className="mt-4 space-y-4 border-s border-[#E7DFF4] ps-4">
+                        {activity.map((event) => {
+                          const statusChange = event.changes.status as
+                            | { from?: unknown; to?: unknown }
+                            | undefined;
+                          const priorityChange = event.changes.priority as
+                            | { from?: unknown; to?: unknown }
+                            | undefined;
+                          const descriptions: string[] = [];
+
+                          if (statusChange) {
+                            descriptions.push(
+                              `${copy.statusChanged}: ${statusLabel(String(statusChange.from ?? ""))} → ${statusLabel(String(statusChange.to ?? ""))}`
+                            );
+                          }
+
+                          if (priorityChange) {
+                            descriptions.push(
+                              `${copy.priorityChanged}: ${priorityLabel(String(priorityChange.from ?? "normal") as InquiryPriority)} → ${priorityLabel(String(priorityChange.to ?? "normal") as InquiryPriority)}`
+                            );
+                          }
+
+                          if (event.changes.internal_note_changed === true) {
+                            descriptions.push(copy.noteChanged);
+                          }
+
+                          return (
+                            <li key={event.id} className="relative">
+                              <span className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-violet-500 shadow-[0_0_0_1px_#C4B5FD]" />
+                              <p className="text-xs font-bold leading-5 text-[#55416F]">
+                                {descriptions.join(" · ") || event.action}
+                              </p>
+                              <p className="mt-1 text-[10px] font-medium text-[#9A8CAF]">
+                                {event.actor_email} · {formatDate(event.created_at)}
+                              </p>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                  </section>
 
                   <div>
                     <p className="text-[11px] font-bold text-[#8A7BA2]">{copy.message}</p>
