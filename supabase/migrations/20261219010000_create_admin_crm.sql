@@ -290,3 +290,37 @@ revoke all on function public.admin_update_inquiry(uuid, text, text, text, text)
   from public, anon, authenticated;
 grant execute on function public.admin_update_inquiry(uuid, text, text, text, text)
   to service_role;
+
+
+create or replace function public.admin_list_inquiry_events(
+  p_inquiry_id uuid,
+  p_limit integer default 25
+)
+returns table (
+  id uuid,
+  actor_email text,
+  action text,
+  changes jsonb,
+  created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $function$
+  select
+    e.id,
+    e.actor_email,
+    e.action,
+    e.changes,
+    e.created_at
+  from public.inquiry_admin_events as e
+  where e.inquiry_id = p_inquiry_id
+  order by e.created_at desc
+  limit greatest(1, least(coalesce(p_limit, 25), 100));
+$function$;
+
+revoke all on function public.admin_list_inquiry_events(uuid, integer)
+  from public, anon, authenticated;
+grant execute on function public.admin_list_inquiry_events(uuid, integer)
+  to service_role;
