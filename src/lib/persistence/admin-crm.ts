@@ -31,6 +31,9 @@ export type AdminInquirySummary = {
   urgent: number;
   contact: number;
   institution: number;
+  overdue_follow_ups: number;
+  due_next_24_hours: number;
+  scheduled_follow_ups: number;
 };
 
 export type AdminInquiryEvent = {
