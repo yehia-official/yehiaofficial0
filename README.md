@@ -181,7 +181,7 @@ To enable outbound CRM replies, configure \`RESEND_API_KEY\` and \`RESEND_FROM_E
 
 Set \`AUTOMATION_CRON_SECRET\` as a server-only Vercel environment variable and add the exact same value as a GitHub Actions repository secret. Generate a unique random value; do not reuse your Supabase or Resend credentials. The \`CRM Automation\` workflow calls the protected \`/api/cron/automation\` route every 15 minutes. Each active follow-up queues a reminder 30 minutes before its scheduled time and an overdue alert 30 minutes after it. Jobs use deduplication, short worker leases, and bounded exponential retries.
 
-The scheduler is best-effort rather than real-time: GitHub scheduled workflows can start later than their requested minute. The outbox remains durable between runs, and the workflow can also be started manually from the GitHub Actions tab after it is merged to the default branch.
+The scheduler is best-effort rather than real-time: GitHub scheduled workflows can start later than their requested minute. The outbox remains durable between runs, and the workflow can also be started manually from the GitHub Actions tab after it is merged to the default branch. In public repositories, GitHub may disable scheduled workflows after 60 days without repository activity; check the workflow's enabled state periodically.
 
 Email is a notification channel, not the system of record. An inquiry is considered received only after its database insert succeeds. If email is unavailable or fails, the stored inquiry remains available in the CRM.
 
