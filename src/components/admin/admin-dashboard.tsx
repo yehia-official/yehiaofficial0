@@ -955,7 +955,7 @@ export function AdminDashboard() {
 
                           if (statusChange) {
                             descriptions.push(
-                              `${copy.statusChanged}: ${statusLabel(String(statusChange.from ?? ""))} → ${statusLabel(String(statusChange.to ?? ""))}`
+                              `${copy.statusChanged}: ${statusLabel(String(statusChange.from ?? "") as InquiryStatus)} → ${statusLabel(String(statusChange.to ?? "") as InquiryStatus)}`
                             );
                           }
 
