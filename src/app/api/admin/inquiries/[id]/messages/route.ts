@@ -26,7 +26,7 @@ const messageSchema = z.object({
     .trim()
     .min(1)
     .max(180)
-    .refine((value) => !/[\\r\\n]/.test(value)),
+    .refine((value) => !/[\r\n]/.test(value)),
   body: z.string().trim().min(1).max(12_000),
 });
 
