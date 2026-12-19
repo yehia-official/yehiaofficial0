@@ -31,6 +31,9 @@ export type AdminInquirySummary = {
   urgent: number;
   contact: number;
   institution: number;
+  overdue_follow_ups: number;
+  due_next_24_hours: number;
+  scheduled_follow_ups: number;
 };
 
 export type AdminInquiryEvent = {
@@ -233,4 +236,78 @@ export async function listAdminInquiryMessages(
     p_inquiry_id: inquiryId,
     p_limit: limit,
   });
+}
+
+
+export type AdminInquiryFollowUpStatus =
+  | "scheduled"
+  | "completed"
+  | "superseded"
+  | "cancelled";
+
+export type AdminInquiryFollowUp = {
+  id: string;
+  inquiry_id: string;
+  scheduled_for: string;
+  note: string;
+  status: AdminInquiryFollowUpStatus;
+  created_by: string;
+  completed_by: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+export async function scheduleAdminInquiryFollowUp(input: {
+  inquiryId: string;
+  scheduledFor: string;
+  note: string;
+  actorEmail: string;
+}): Promise<AdminInquiryFollowUp> {
+  const rows = await callRpc<AdminInquiryFollowUp[]>(
+    "admin_schedule_inquiry_follow_up",
+    {
+      p_inquiry_id: input.inquiryId,
+      p_scheduled_for: input.scheduledFor,
+      p_note: input.note,
+      p_actor_email: input.actorEmail,
+    }
+  );
+
+  const item = rows[0];
+  if (!item) {
+    throw new Error("Follow-up schedule operation returned no record.");
+  }
+  return item;
+}
+
+export async function completeAdminInquiryFollowUp(input: {
+  followUpId: string;
+  actorEmail: string;
+}): Promise<AdminInquiryFollowUp> {
+  const rows = await callRpc<AdminInquiryFollowUp[]>(
+    "admin_complete_inquiry_follow_up",
+    {
+      p_follow_up_id: input.followUpId,
+      p_actor_email: input.actorEmail,
+    }
+  );
+
+  const item = rows[0];
+  if (!item) {
+    throw new Error("Follow-up completion operation returned no record.");
+  }
+  return item;
+}
+
+export async function listAdminInquiryFollowUps(
+  inquiryId: string,
+  limit = 20
+): Promise<AdminInquiryFollowUp[]> {
+  return callRpc<AdminInquiryFollowUp[]>(
+    "admin_list_inquiry_follow_ups",
+    {
+      p_inquiry_id: inquiryId,
+      p_limit: limit,
+    }
+  );
 }

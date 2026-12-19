@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { InquiryReplyPanel } from "./inquiry-reply-panel";
+import { InquiryFollowUpPanel } from "./inquiry-follow-up-panel";
 import {
   Activity,
   AlertCircle,
@@ -17,6 +18,8 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  Clock3,
+  CalendarDays,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -62,6 +65,9 @@ type Summary = {
   urgent: number;
   contact: number;
   institution: number;
+  overdue_follow_ups: number;
+  due_next_24_hours: number;
+  scheduled_follow_ups: number;
 };
 
 type ActivityEvent = {
@@ -83,6 +89,9 @@ const emptySummary: Summary = {
   urgent: 0,
   contact: 0,
   institution: 0,
+  overdue_follow_ups: 0,
+  due_next_24_hours: 0,
+  scheduled_follow_ups: 0,
 };
 
 function textValue(value: unknown, fallback = "—"): string {
@@ -162,6 +171,9 @@ export function AdminDashboard() {
             responded: "تم الرد",
             urgent: "عاجل",
             institutions: "طلبات المؤسسات",
+            overdueFollowUps: "متابعات متأخرة",
+            dueNext24Hours: "مستحقة خلال 24 ساعة",
+            scheduledFollowUps: "متابعات مجدولة",
             search: "ابحث بالاسم أو البريد أو الرقم المرجعي...",
             allStatuses: "كل الحالات",
             allTypes: "كل الأنواع",
@@ -232,6 +244,9 @@ export function AdminDashboard() {
             responded: "Responded",
             urgent: "Urgent",
             institutions: "Institutional requests",
+            overdueFollowUps: "Overdue follow-ups",
+            dueNext24Hours: "Due in the next 24 hours",
+            scheduledFollowUps: "Scheduled follow-ups",
             search: "Search name, email, or reference...",
             allStatuses: "All statuses",
             allTypes: "All types",
@@ -392,7 +407,7 @@ export function AdminDashboard() {
 
       setItems(data.items ?? []);
       setTotal(data.total ?? 0);
-      setSummary(data.summary ?? emptySummary);
+      setSummary({ ...emptySummary, ...(data.summary ?? {}) });
       if (data.user) setUser(data.user);
       setSelectedId((current) =>
         current && (data.items ?? []).some((item) => item.id === current)
@@ -705,6 +720,9 @@ export function AdminDashboard() {
           {statCard(copy.responded, summary.responded, <CheckCircle2 size={17} />, "bg-emerald-50 text-emerald-700")}
           {statCard(copy.urgent, summary.urgent, <AlertCircle size={17} />, "bg-rose-50 text-rose-700")}
           {statCard(copy.institutions, summary.institution, <Building2 size={17} />, "bg-fuchsia-50 text-fuchsia-700")}
+          {statCard(copy.overdueFollowUps, summary.overdue_follow_ups, <AlertCircle size={17} />, "bg-rose-50 text-rose-700")}
+          {statCard(copy.dueNext24Hours, summary.due_next_24_hours, <Clock3 size={17} />, "bg-amber-50 text-amber-700")}
+          {statCard(copy.scheduledFollowUps, summary.scheduled_follow_ups, <CalendarDays size={17} />, "bg-indigo-50 text-indigo-700")}
         </div>
 
         {(error || notice) && (
@@ -1010,6 +1028,13 @@ export function AdminDashboard() {
                     recipientName={getName(selected)}
                     locale={selected.locale}
                     isArabic={isArabic}
+                  />
+
+                  <InquiryFollowUpPanel
+                    key={selected.id + "-follow-ups"}
+                    inquiryId={selected.id}
+                    isArabic={isArabic}
+                    onChanged={() => { void loadData(); }}
                   />
 
                   <div className="border-t border-[#F0EAF7] pt-5">
