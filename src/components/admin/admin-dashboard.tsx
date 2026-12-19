@@ -372,7 +372,13 @@ export function AdminDashboard() {
   }, [copy.loadError, kind, page, query, router, status]);
 
   useEffect(() => {
-    if (authReady) void loadData();
+    if (!authReady) return;
+
+    const timer = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [authReady, loadData]);
 
   const selected = items.find((item) => item.id === selectedId) ?? null;
