@@ -138,7 +138,7 @@ export async function signInAdmin(
       }
     );
 
-    if (!response.ok || !data?.access_token || !data.refresh_token || !data.user) {
+    if (!response.ok || !data?.access_token || !data.refresh_token || !data.user?.id) {
       return { ok: false, reason: response.status >= 500 ? "unavailable" : "invalid_credentials" };
     }
 
@@ -191,7 +191,9 @@ async function refreshAdminSession(
     !response.ok ||
     !data?.access_token ||
     !data.refresh_token ||
-    !data.user?.email
+    !data.user?.id ||
+    !data.user.email ||
+    (!data.user.email_confirmed_at && !data.user.confirmed_at)
   ) {
     return null;
   }
@@ -223,7 +225,12 @@ export async function resolveAdminSession(
       }
 
       if (current.user && email) {
-        if (!isAllowedAdmin(email)) {
+        const confirmed =
+          Boolean(current.user.email_confirmed_at) ||
+          Boolean(current.user.confirmed_at);
+
+        if (!confirmed || !isAllowedAdmin(email)) {
+          await revokeAdminSession(accessToken);
           return { ok: false, reason: "forbidden" };
         }
 
@@ -246,6 +253,7 @@ export async function resolveAdminSession(
     }
 
     if (!isAllowedAdmin(refreshedEmail)) {
+      await revokeAdminSession(refreshedSession.access_token);
       return { ok: false, reason: "forbidden" };
     }
 
