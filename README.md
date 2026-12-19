@@ -123,7 +123,7 @@ The public forms remain unavailable until durable storage is configured. The CRM
 - Raw client IP addresses are not stored; a keyed HMAC is used for shared rate limiting.
 - Rate-limit increments happen in Postgres, not in process memory, so they remain consistent across serverless instances.
 - Request payloads are size-limited, validated on the server, protected by a honeypot, and checked for same-origin browser submissions.
-- Inquiry records contain personal contact details and messages. Restrict database access, define a retention period that fits your privacy obligations, and remove records when they are no longer needed.
+- Inquiry records and private outbound-message history contain personal contact details, message content, and administrator identity. Restrict database access, define a retention period that fits your privacy obligations, and remove records when they are no longer needed.
 - Do not publish real testimonials, statistics, portraits, or organization logos without verification and permission.
 
 ## Content and authentic assets
