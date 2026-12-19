@@ -167,177 +167,47 @@ export function PortraitFrame({
 
   /* ---------------- HERO MODE ---------------- */
   return (
-    <motion.div
-      ref={stageRef}
-      onMouseMove={handleStageMove}
-      onMouseLeave={handleStageLeave}
-      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", stiffness: 190, damping: 20, delay: 0.12 }}
-      className={cn(
-        "relative mx-auto aspect-[1/1.06] w-full max-w-[500px]",
-        className
-      )}
+    <motion.figure
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.65, ease: "easeOut", delay: 0.08 }}
+      className={cn("relative mx-auto w-full max-w-[470px] pb-8", className)}
     >
-      {/* Counter-Parallax Poster Halftone Dot Arcs */}
-      <motion.svg
-        style={prefersReducedMotion ? undefined : { x: arcsX, y: arcsY }}
-        className="pointer-events-none absolute -top-[6%] -left-[18%] z-0 h-[112%] w-[136%]"
-        viewBox="0 0 600 640"
-        fill="none"
+      <div
         aria-hidden="true"
-      >
-        <defs>
-          <pattern
-            id="yh-halftone-dots"
-            width="7"
-            height="7"
-            patternUnits="userSpaceOnUse"
-          >
-            <circle cx="3.5" cy="3.5" r="1.55" fill="#E0559B" />
-          </pattern>
-        </defs>
-        <g opacity="0.72">
-          <path
-            d="M175 620 C 148 420, 168 230, 250 58 C 204 240, 198 420, 215 620 Z"
-            fill="url(#yh-halftone-dots)"
-          />
-          <path
-            d="M118 620 C 78 450, 78 300, 140 148 C 114 300, 124 450, 160 620 Z"
-            fill="url(#yh-halftone-dots)"
-            opacity="0.55"
-          />
-          <path
-            d="M425 620 C 452 420, 432 230, 350 58 C 396 240, 402 420, 385 620 Z"
-            fill="url(#yh-halftone-dots)"
-          />
-          <path
-            d="M482 620 C 522 450, 522 300, 460 148 C 486 300, 476 450, 440 620 Z"
-            fill="url(#yh-halftone-dots)"
-            opacity="0.55"
-          />
-        </g>
-      </motion.svg>
-
-      {/* Main 3D Tilted Portrait Stage */}
-      <motion.div
-        style={
-          prefersReducedMotion
-            ? undefined
-            : { rotateX, rotateY, rotateZ: 2, transformPerspective: 1100 }
-        }
-        whileHover={
-          prefersReducedMotion ? undefined : { rotateZ: 0, scale: 1.02 }
-        }
-        transition={{ type: "spring", stiffness: 260, damping: 20 }}
-        className="absolute inset-[10%_11%_7%] z-10 overflow-hidden rounded-[28px] border-[6px] border-white/85 bg-[#1A0B33] ring-2 ring-[#1A0B33] shadow-[0_32px_70px_-22px_rgba(176,44,143,0.55)] will-change-transform"
-      >
+        className="absolute inset-x-[7%] top-[7%] bottom-[8%] -rotate-[3deg] border border-[#D8CBE8] bg-[#EDE7F5]"
+      />
+      <div className="relative mx-auto aspect-[4/4.7] w-[84%] overflow-hidden rounded-[5px] bg-[#1A0B33] shadow-[0_24px_60px_-38px_rgba(26,11,51,0.5)] ring-1 ring-[#1A0B33]/10">
         {activeImage ? (
           <Image
             src={activeImage}
             alt={alt}
             fill
             priority={priority}
-            sizes="(max-width: 768px) 90vw, 440px"
-            className="object-cover"
+            sizes="(max-width: 768px) 82vw, 390px"
+            className="object-cover object-[50%_30%]"
             onError={() => setImageFailed(true)}
           />
         ) : (
           <HeroPlaceholder copy={copy} />
         )}
-      </motion.div>
-
-      {/* Floating Badge 1 — Deep Foreground Parallax */}
-      <motion.div
-        suppressHydrationWarning
-        style={
-          prefersReducedMotion ? undefined : { x: badgeFastX, y: badgeFastY }
-        }
-        initial={
-          prefersReducedMotion ? false : { opacity: 0, scale: 0.75 }
-        }
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.28 }}
-        className="animate-float-slow absolute top-[14%] -right-[2%] z-20 flex items-center gap-3 rounded-2xl border-2 border-[#1A0B33] bg-white px-3.5 py-2.5 shadow-[4px_4px_0_#B02C8F] sm:-right-[4%] sm:px-4 sm:py-3"
-      >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#7C3AED] text-white">
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
+      </div>
+      <figcaption className="absolute end-0 bottom-0 z-20 w-[76%] border border-[#E5DDEC] bg-white px-4 py-3.5 shadow-[0_14px_30px_-24px_rgba(26,11,51,0.38)] sm:px-5">
+        <span dir="ltr" className="block text-[9px] font-extrabold tracking-[0.18em] text-[#8B7D98] uppercase">
+          Yehia Mohammed / AI in Education
         </span>
-        <div className="text-start">
-          <p className="text-xs font-black text-[#1A0B33] sm:text-[13px]">
-            {isAr ? "تطبيق عملي ١٠٠٪" : "100% Hands-On"}
-          </p>
-          <small className="block text-[11px] font-bold text-[#7A6A96]">
-            {isAr ? "ورش وتجارب حقيقية" : "Real tools & workflows"}
-          </small>
-        </div>
-      </motion.div>
-
-      {/* Floating Badge 2 — Inverse Parallax */}
-      <motion.div
-        suppressHydrationWarning
-        style={
-          prefersReducedMotion ? undefined : { x: badgeSlowX, y: badgeSlowY }
-        }
-        initial={
-          prefersReducedMotion ? false : { opacity: 0, scale: 0.75 }
-        }
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.38 }}
-        className="animate-float-delayed absolute bottom-[13%] -left-[2%] z-20 flex items-center gap-3 rounded-2xl border-2 border-[#1A0B33] bg-white px-3.5 py-2.5 shadow-[4px_4px_0_#B02C8F] sm:-left-[5%] sm:px-4 sm:py-3"
-      >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#B02C8F] text-white">
-          <Star className="h-4 w-4 fill-current" aria-hidden="true" />
+        <span className="mt-1 block text-sm font-bold text-[#1A0B33]">
+          {copy.role}
         </span>
-        <div className="text-start">
-          <p className="text-xs font-black text-[#1A0B33] sm:text-[13px]">
-            {isAr ? "٣ مسارات مخصصة" : "3 Dedicated Tracks"}
-          </p>
-          <small className="block text-[11px] font-bold text-[#7A6A96]">
-            {isAr ? "طلاب · معلمون · مؤسسات" : "Students · Educators · Orgs"}
-          </small>
-        </div>
-      </motion.div>
-
-      {/* Floating Pill 3 — Top Left */}
-      <motion.div
+      </figcaption>
+      <span
+        aria-hidden="true"
         dir="ltr"
-        suppressHydrationWarning
-        style={
-          prefersReducedMotion ? undefined : { x: pillFastX, y: pillFastY }
-        }
-        initial={
-          prefersReducedMotion ? false : { opacity: 0, scale: 0.8 }
-        }
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.22 }}
-        className="animate-float-slow absolute top-[3%] left-[7%] z-20 rounded-full border-2 border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-black tracking-wider text-white shadow-md backdrop-blur-sm"
+        className="absolute top-[2%] start-[1%] text-[10px] font-bold tracking-[0.18em] text-[#8A7B96]"
       >
-        • AI EDUCATION
-      </motion.div>
-
-      {/* Pulsing Circular Action Button */}
-      <motion.div
-        whileHover={prefersReducedMotion ? undefined : { scale: 1.12, rotate: -6 }}
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
-        className="absolute right-[10%] -bottom-[1%] z-30"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-[#B02C8F]/40"
-        />
-        <Link
-          href="/training"
-          aria-label={isAr ? "استكشف البرامج التدريبية" : "Explore Training"}
-          className="relative grid h-15 w-15 place-items-center rounded-full border-2 border-white/40 bg-[#B02C8F] text-white shadow-[0_0_0_8px_rgba(176,44,143,0.22)]"
-        >
-          <ArrowDownRight
-            className="h-6 w-6 rtl:-scale-x-100"
-            aria-hidden="true"
-          />
-        </Link>
-      </motion.div>
-    </motion.div>
+        FIELD NOTE 01
+      </span>
+    </motion.figure>
   );
 }
 
