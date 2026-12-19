@@ -16,6 +16,23 @@ type RouteContext = {
 };
 
 export async function GET(request: NextRequest, context: RouteContext) {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return NextResponse.json(
+          { ok: false, error: "request_rejected" },
+          { status: 403, headers: { "Cache-Control": "no-store, max-age=0" } }
+        );
+      }
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "request_rejected" },
+        { status: 403, headers: { "Cache-Control": "no-store, max-age=0" } }
+      );
+    }
+  }
+
   const session = await resolveAdminSession(request);
 
   if (!session.ok) {
