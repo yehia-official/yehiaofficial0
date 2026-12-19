@@ -15,7 +15,6 @@ import {
   HeroKineticCopy,
   HeroPillarCards,
 } from "@/components/home/hero-kinetic-copy";
-import { MarqueeStrip } from "@/components/home/marquee-strip";
 import { LivePromptShowcase } from "@/components/home/live-prompt-showcase";
 import { InteractiveTimeline } from "@/components/home/interactive-timeline";
 import { ImpactFanShowcase } from "@/components/home/impact-fan-showcase";
@@ -157,19 +156,15 @@ export default async function HomePage({ params }: HomePageProps) {
       />
 
       {/* ================= SECTION 2 & 3: KINETIC STUDIO HERO + 3D STAGE + VELOCITY MARQUEE ================= */}
-      <section className="bg-brand-aurora relative overflow-hidden pt-10 pb-8 sm:pt-14 sm:pb-12">
-        {/* Ambient brand glows */}
-        <div
-          aria-hidden="true"
-          className="halftone-white pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(85%_75%_at_50%_45%,#000,transparent)]"
-        />
+      <section className="relative overflow-hidden bg-[#F7F3FC] pt-16 pb-14 sm:pt-24 sm:pb-16 lg:pt-28">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 hidden w-[34%] bg-[linear-gradient(135deg,rgba(124,58,237,0.035),transparent_72%)] lg:block" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Kinetic Hero Copy */}
             <div className="lg:col-span-7">
               <HeroKineticCopy
                 isAr={isAr}
-                tone="dark"
+                tone="light"
                 description={tHero("description")}
                 primaryCta={tHero("primaryCta")}
                 secondaryCta={tHero("secondaryCta")}
@@ -188,8 +183,8 @@ export default async function HomePage({ params }: HomePageProps) {
             </div>
           </div>
 
-          {/* SECTION 3: SOCIAL PROOF / TACTILE 3D FOCUS CARDS */}
-          <div className="mt-16 sm:mt-20">
+          {/* Four areas of work are presented as a quiet editorial index. */}
+          <div className="mt-12 border-t border-[#DDD3E8] pt-2 sm:mt-16">
             {verifiedMetrics.length > 0 ? (
               <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {verifiedMetrics.map((metric) => (
@@ -239,8 +234,6 @@ export default async function HomePage({ params }: HomePageProps) {
           </div>
         </div>
 
-        {/* Scroll-Velocity-Reactive Poster Marquee Strip */}
-        <MarqueeStrip />
       </section>
 
       {/* ================= SECTION 4: AUDIENCE SELECTOR ================= */}
@@ -269,121 +262,62 @@ export default async function HomePage({ params }: HomePageProps) {
             </div>
           </Reveal>
 
-          <StaggerGrid className="mt-14 grid grid-cols-1 gap-7 lg:grid-cols-3">
-            {/* Card 1: Students */}
-            <StaggerItem className="h-full">
-              <TiltCard maxTilt={6} className="h-full rounded-[22px]">
+          <div className="mt-14 grid grid-cols-1 border-y border-[#DED5E8] lg:grid-cols-3">
+            {[
+              {
+                href: "/students",
+                number: "01",
+                icon: GraduationCap,
+                title: tAudience("students.title"),
+                description: tAudience("students.description"),
+                cta: tAudience("students.cta"),
+              },
+              {
+                href: "/educators",
+                number: "02",
+                icon: Presentation,
+                title: tAudience("educators.title"),
+                description: tAudience("educators.description"),
+                cta: tAudience("educators.cta"),
+              },
+              {
+                href: "/institutions",
+                number: "03",
+                icon: Building2,
+                title: tAudience("institutions.title"),
+                description: tAudience("institutions.description"),
+                cta: tAudience("institutions.cta"),
+              },
+            ].map((pathway) => {
+              const Icon = pathway.icon;
+              return (
                 <Link
-                  href="/students"
-                  className="neo-card group relative flex h-full flex-col justify-between overflow-hidden p-8"
+                  key={pathway.href}
+                  href={pathway.href}
+                  className="group flex min-h-[245px] flex-col justify-between border-b border-[#DED5E8] px-1 py-7 transition-colors hover:bg-[#FBF9FD] sm:px-3 lg:border-e lg:border-b-0 lg:px-7 lg:first:ps-0 lg:last:border-e-0 lg:last:pe-0"
                 >
-                  <span
-                    aria-hidden="true"
-                    dir="ltr"
-                    className="pointer-events-none absolute -top-4 end-4 text-7xl font-black text-slate-100 transition-transform duration-300 group-hover:scale-110 group-hover:text-violet-50"
-                  >
-                    01
-                  </span>
-
-                  <div className="relative z-10">
-                    <div className="grid h-13 w-13 place-items-center rounded-2xl border-2 border-[#1A0B33] bg-violet-50 text-[#7C3AED] transition-transform duration-200 group-hover:-rotate-6">
-                      <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span dir="ltr" className="font-display text-3xl font-semibold tracking-tight text-[#B9A8CC] transition-colors group-hover:text-[#7C3AED]">
+                        {pathway.number}
+                      </span>
+                      <Icon className="h-5 w-5 text-[#7C3AED]" aria-hidden="true" />
                     </div>
-                    <h3 className="mt-6 text-2xl font-black text-[#1A0B33]">
-                      {tAudience("students.title")}
+                    <h3 className="mt-7 text-2xl font-bold tracking-tight text-[#1A0B33]">
+                      {pathway.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed font-semibold text-[#7A6A96]">
-                      {tAudience("students.description")}
+                    <p className="mt-3 max-w-sm text-sm leading-[1.8] font-medium text-[#746A80]">
+                      {pathway.description}
                     </p>
                   </div>
-
-                  <div className="relative z-10 mt-8 inline-flex items-center gap-2 border-t border-dashed border-[#E7DFF4] pt-4 text-sm font-black text-[#7C3AED]">
-                    <span>{tAudience("students.cta")}</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-1.5 rtl:rotate-180 rtl:group-hover:-translate-x-1.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
-              </TiltCard>
-            </StaggerItem>
-
-            {/* Card 2: Educators — Featured Electric Blue Card */}
-            <StaggerItem className="h-full">
-              <TiltCard maxTilt={6} glare={false} className="h-full rounded-[22px]">
-                <Link
-                  href="/educators"
-                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border-[3px] border-[#1A0B33] bg-[#7C3AED] p-8 text-white shadow-[8px_8px_0_#1A0B33] transition-shadow duration-200 hover:shadow-[12px_12px_0_#1A0B33]"
-                >
-                  <span
-                    aria-hidden="true"
-                    dir="ltr"
-                    className="pointer-events-none absolute -top-4 end-4 text-7xl font-black text-white/15 transition-transform duration-300 group-hover:scale-110"
-                  >
-                    02
+                  <span className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#7C3AED]">
+                    {pathway.cta}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden="true" />
                   </span>
-
-                  <div className="relative z-10">
-                    <div className="grid h-13 w-13 place-items-center rounded-2xl border-2 border-[#1A0B33] bg-white text-[#7C3AED] transition-transform duration-200 group-hover:rotate-6">
-                      <Presentation className="h-6 w-6" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-6 text-2xl font-black text-white">
-                      {tAudience("educators.title")}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed font-semibold text-white/90">
-                      {tAudience("educators.description")}
-                    </p>
-                  </div>
-
-                  <div className="relative z-10 mt-8 inline-flex items-center gap-2 border-t border-dashed border-white/25 pt-4 text-sm font-black text-white">
-                    <span>{tAudience("educators.cta")}</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-1.5 rtl:rotate-180 rtl:group-hover:-translate-x-1.5"
-                      aria-hidden="true"
-                    />
-                  </div>
                 </Link>
-              </TiltCard>
-            </StaggerItem>
-
-            {/* Card 3: Institutions — Deep Ink Navy Card */}
-            <StaggerItem className="h-full">
-              <TiltCard maxTilt={6} glare={false} className="h-full rounded-[22px]">
-                <Link
-                  href="/institutions"
-                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border-2 border-[#1A0B33] bg-[#1A0B33] p-8 text-white shadow-[6px_6px_0_#7C3AED] transition-shadow duration-200 hover:shadow-[10px_10px_0_#7C3AED]"
-                >
-                  <span
-                    aria-hidden="true"
-                    dir="ltr"
-                    className="pointer-events-none absolute -top-4 end-4 text-7xl font-black text-white/10 transition-transform duration-300 group-hover:scale-110"
-                  >
-                    03
-                  </span>
-
-                  <div className="relative z-10">
-                    <div className="grid h-13 w-13 place-items-center rounded-2xl border border-violet-400/30 bg-[#7C3AED] text-white transition-transform duration-200 group-hover:-rotate-6">
-                      <Building2 className="h-6 w-6" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-6 text-2xl font-black text-white">
-                      {tAudience("institutions.title")}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed font-semibold text-slate-300">
-                      {tAudience("institutions.description")}
-                    </p>
-                  </div>
-
-                  <div className="relative z-10 mt-8 inline-flex items-center gap-2 border-t border-dashed border-slate-800 pt-4 text-sm font-black text-[#C4B5FD] group-hover:text-white">
-                    <span>{tAudience("institutions.cta")}</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-1.5 rtl:rotate-180 rtl:group-hover:-translate-x-1.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
-              </TiltCard>
-            </StaggerItem>
-          </StaggerGrid>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -391,8 +325,8 @@ export default async function HomePage({ params }: HomePageProps) {
       <LivePromptShowcase locale={typedLocale} />
 
       {/* ================= SECTION 5: FEATURED TRAINING PROGRAMS (ROUNDED STUDIO CONTAINER) ================= */}
-      <section className="px-2.5 pt-20 sm:px-5 sm:pt-24">
-        <div className="bg-grid-paper-soft mx-auto max-w-[1360px] overflow-hidden rounded-[32px] border border-[#E7DFF4] py-20 sm:rounded-[40px] sm:py-24">
+      <section className="bg-[#F8F6FC] py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl py-4 sm:py-8">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal>
               <div className="mx-auto max-w-2xl text-center">
@@ -450,7 +384,7 @@ export default async function HomePage({ params }: HomePageProps) {
       />
 
       {/* ================= SECTION 6: LEARNING RESOURCES ================= */}
-      <section className="bg-grid-paper border-t border-[#E7DFF4] py-20 sm:py-24">
+      <section className="border-y border-[#E7DFF4] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
@@ -555,8 +489,8 @@ export default async function HomePage({ params }: HomePageProps) {
                     const Icon = item.icon;
                     return (
                       <StaggerItem key={item.label}>
-                        <div className="group flex items-center gap-3.5 rounded-2xl border-2 border-[#1A0B33] bg-[#F7F3FC] px-4 py-3.5 shadow-[4px_4px_0_#1A0B33] transition-transform duration-200 hover:-translate-y-1 hover:bg-white">
-                          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#7C3AED] text-white transition-transform duration-200 group-hover:rotate-6">
+                        <div className="group flex items-center gap-3.5 border-t border-[#E5DDEC] px-1 py-3.5 transition-colors duration-200 hover:border-[#7C3AED]">
+                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#F0EAF8] text-[#7C3AED]">
                             <Icon className="h-5 w-5" aria-hidden="true" />
                           </div>
                           <span className="text-sm font-black text-[#1A0B33]">
