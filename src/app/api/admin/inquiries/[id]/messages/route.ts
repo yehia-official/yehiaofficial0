@@ -218,6 +218,26 @@ export async function POST(request: NextRequest, context: RouteContext) {
       );
     }
 
+    // Resend retains idempotency keys for 24 hours. Stop automatic retries
+    // after 23 hours so a delayed retry cannot become a duplicate send.
+    const createdAt = Date.parse(message.created_at);
+    const retryWindowElapsed =
+      !Number.isFinite(createdAt) ||
+      Date.now() - createdAt >= 23 * 60 * 60 * 1000;
+
+    if (retryWindowElapsed) {
+      return auth.apply(
+        jsonResponse(
+          {
+            ok: false,
+            error: "idempotency_window_expired",
+            message,
+          },
+          409
+        )
+      );
+    }
+
     const delivery = await sendAdminReply({
       recipient: message.recipient_email,
       referenceCode: message.reference_code,
