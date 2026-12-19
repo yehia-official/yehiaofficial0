@@ -265,6 +265,7 @@ export async function POST(request: NextRequest) {
       savedToDatabase: true,
       emailConfigured: isEmailDispatchConfigured(),
       emailDispatched,
+      emailQueued,
     },
     201
   );
