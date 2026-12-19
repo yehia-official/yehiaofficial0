@@ -44,6 +44,7 @@ export function InquiryFollowUpPanel({
   const [items, setItems] = useState<FollowUp[]>([]);
   const [scheduledFor, setScheduledFor] = useState("");
   const [minimumDate, setMinimumDate] = useState("");
+  const [now, setNow] = useState(0);
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -144,13 +145,17 @@ export function InquiryFollowUpPanel({
     const timer = window.setTimeout(() => {
       if (active) {
         setMinimumDate(toLocalDateTime(Date.now()));
+        setNow(Date.now());
         void loadFollowUps();
       }
     }, 0);
 
+    const clock = window.setInterval(() => setNow(Date.now()), 60_000);
+
     return () => {
       active = false;
       window.clearTimeout(timer);
+      window.clearInterval(clock);
     };
   }, [loadFollowUps]);
 
@@ -223,7 +228,7 @@ export function InquiryFollowUpPanel({
   };
 
   const isOverdue = activeFollowUp
-    ? Date.parse(activeFollowUp.scheduled_for) < Date.now()
+    ? now > 0 && Date.parse(activeFollowUp.scheduled_for) < now
     : false;
 
   const statusLabel = (status: FollowUpStatus) =>
