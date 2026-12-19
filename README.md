@@ -14,6 +14,7 @@ The platform serves three audiences through dedicated journeys: students, educat
 - **Institutional lead capture:** structured requests for universities, schools, academies, training centers, and student organizations.
 - **Contact workflow:** validated contact and institutional requests with reference codes, persistent storage, shared abuse controls, and optional email notifications.
 - **Privacy by design:** bilingual privacy notice, explicit form consent, and a stored privacy-notice version and consent timestamp for each inquiry. The notice is informational and should receive a jurisdiction-specific legal review before launch.
+- **Private CRM workspace:** allowlisted Supabase Auth sign-in, inquiry search and filters, workflow status and priority, internal notes, audit events, and CSV export.
 - **Search and accessibility:** localized metadata, canonical URLs, `hreflang`, sitemap, robots rules, Schema.org JSON-LD, keyboard navigation, and reduced-motion support.
 
 ## Technology
@@ -54,25 +55,33 @@ Copy-Item .env.example .env
 
 ### 3. Configure Supabase
 
-Create a Supabase project, then set these server-side environment variables:
+Create a Supabase project, then configure these server-side environment variables in Vercel and locally:
 
 - `SUPABASE_URL`: the project's API URL.
-- `SUPABASE_SECRET_KEY`: a Secret API key beginning with `sb_secret_`. Keep it server-only; never use a `NEXT_PUBLIC_` prefix.
-- `RATE_LIMIT_HASH_SECRET`: optional dedicated random secret used to HMAC the proxy-provided client IP before rate limiting. If omitted, the Supabase Secret API key is used as the HMAC key.
+- `SUPABASE_SECRET_KEY`: the Secret API key beginning with `sb_secret_`. It grants elevated server-side access, so keep it out of browser bundles and never prefix it with `NEXT_PUBLIC_`.
+- `SUPABASE_PUBLISHABLE_KEY`: the Publishable API key beginning with `sb_publishable_`. The application uses it only from server-side Supabase Auth requests.
+- `ADMIN_EMAILS`: a comma-separated allowlist of verified administrator email addresses.
+- `RATE_LIMIT_HASH_SECRET`: optional dedicated random secret used to HMAC proxy-provided client IP values. If omitted, the Supabase Secret API key is used as the HMAC key.
 
-Apply the SQL migration in [`supabase/migrations/20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql) using the Supabase SQL Editor, or apply it through the Supabase CLI:
+Apply both SQL migrations in order using the Supabase SQL Editor, or apply them through the Supabase CLI:
+
+1. [`20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql)
+2. [`20261219010000_create_admin_crm.sql`](./supabase/migrations/20261219010000_create_admin_crm.sql)
+
+The first migration creates durable inquiry storage and shared public-form rate limiting. The second adds CRM statuses, priorities, internal notes, a private audit trail, admin-login rate limiting, and server-only RPC functions.
 
 ```bash
 supabase db push
 ```
 
-The migration creates:
+#### Create the first administrator
 
-- `public.inquiries` for validated contact and institutional requests, including consent version and server-recorded consent time.
-- `public.inquiry_rate_limit_buckets` for shared, atomic rate-limit counters.
-- `public.consume_inquiry_rate_limit(...)` to enforce a fixed-window limit consistently across serverless instances.
+1. In Supabase Auth, create an administrator user manually and confirm its email.
+2. Add that exact email address to `ADMIN_EMAILS` in Vercel.
+3. Disable public sign-ups in Supabase Auth. Do not expose an admin registration route.
+4. Deploy the environment variables and migrations before sharing the admin URL.
 
-Both tables have Row Level Security enabled and no browser-facing policies. The application uses the server-only Secret API key; inquiry data is never exposed through a public client query.
+The private workspace is available at `/admin`. Supabase Auth verifies the signed-in user on the server; only email addresses in `ADMIN_EMAILS` are accepted. Access and refresh tokens are stored in HttpOnly cookies (Secure in production, SameSite=Strict). CRM data is read and updated only through authenticated server routes and restricted database RPC functions. The admin pages are excluded from search indexing; this is not an access-control mechanism by itself.
 
 ### 4. Configure email (optional)
 
@@ -96,13 +105,14 @@ npm run build
 ## Production deployment
 
 1. Import the repository into Vercel (or another compatible Next.js host).
-2. Configure `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY` in the production environment.
-3. Apply the Supabase migration before enabling public inquiry forms.
-4. Optionally configure the Resend variables and verify the sender domain.
-5. Deploy and submit one contact request and one institutional request as end-to-end smoke tests.
-6. Confirm the records appear in the Supabase dashboard and that email status matches actual delivery.
+2. Configure `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, and `ADMIN_EMAILS` in the production environment.
+3. Apply both Supabase migrations before enabling inquiry forms or the CRM workspace.
+4. Create an email-confirmed administrator in Supabase Auth, add the exact address to `ADMIN_EMAILS`, and disable public sign-ups.
+5. Optionally configure the Resend variables and verify the sender domain.
+6. Deploy, submit a contact request and institutional request, then verify that both appear in the CRM.
+7. Sign in at `/admin`, verify that an unapproved account is rejected, update a test inquiry, and export a filtered CSV.
 
-The forms are intentionally unavailable when durable storage is not configured. This avoids showing a false success state or silently losing a potential client's request.
+The public forms remain unavailable until durable storage is configured. The CRM remains unavailable until the administrator allowlist, Supabase Auth, the secret key, and both database migrations are configured. This prevents false success states and unauthorised access.
 
 ## Security and data handling
 
