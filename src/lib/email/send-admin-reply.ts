@@ -12,7 +12,7 @@ export function isAdminReplyConfigured(): boolean {
     apiKey &&
       apiKey.length > 5 &&
       sender &&
-      /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(sender)
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)
   );
 }
 
@@ -51,11 +51,11 @@ export async function sendAdminReply(input: {
   const configuredReplyTo = process.env.CONTACT_EMAIL?.trim();
   const replyTo =
     configuredReplyTo &&
-    /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(configuredReplyTo)
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredReplyTo)
       ? configuredReplyTo
       : undefined;
 
-  const safeBody = escapeHtml(input.body).replace(/\\r?\\n/g, "<br />");
+  const safeBody = escapeHtml(input.body).replace(/\r?\n/g, "<br />");
   const safeReference = escapeHtml(input.referenceCode);
 
   try {
@@ -67,7 +67,7 @@ export async function sendAdminReply(input: {
         ...(replyTo ? { replyTo } : {}),
         subject: "[" + input.referenceCode + "] " + input.subject,
         text:
-          "Reference: " + input.referenceCode + "\\n\\n" + input.body,
+          "Reference: " + input.referenceCode + "\n\n" + input.body,
         html:
           '<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#25163f;line-height:1.8">' +
           '<p style="font-size:12px;color:#796b8e">Reference: ' +
