@@ -69,7 +69,7 @@ Apply all three SQL migrations in order using the Supabase SQL Editor, or apply 
 2. [`20261219010000_create_admin_crm.sql`](./supabase/migrations/20261219010000_create_admin_crm.sql)
 3. [`20261219020000_create_admin_messaging.sql`](./supabase/migrations/20261219020000_create_admin_messaging.sql)
 
-The first migration creates durable inquiry storage and shared public-form rate limiting. The second adds CRM statuses, priorities, internal notes, a private audit trail, admin-login rate limiting, and server-only RPC functions. The third adds private outbound-message history and service-role-only RPCs for idempotent message preparation, provider-result recording, and history retrieval.
+The first migration creates durable inquiry storage and shared public-form rate limiting. The second adds CRM statuses, priorities, internal notes, a private audit trail, admin-login rate limiting, and server-only RPC functions. The third adds private outbound-message history and service-role-only RPCs for idempotent message preparation, provider-result recording, and history retrieval. The reply composer restores the original content and idempotency key for pending or uncertain sends after a reload, and stops automatic retries after 23 hours so the provider's 24-hour idempotency window is not exceeded.
 
 ```bash
 supabase db push
