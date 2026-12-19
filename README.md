@@ -14,6 +14,7 @@ The platform serves three audiences through dedicated journeys: students, educat
 - **Institutional lead capture:** structured requests for universities, schools, academies, training centers, and student organizations.
 - **Contact workflow:** validated contact and institutional requests with reference codes, persistent storage, shared abuse controls, and optional email notifications.
 - **Privacy by design:** bilingual privacy notice, explicit form consent, and a stored privacy-notice version and consent timestamp for each inquiry. The notice is informational and should receive a jurisdiction-specific legal review before launch.
+- **Private CRM workspace:** allowlisted Supabase Auth sign-in, inquiry search and filters, workflow status and priority, internal notes, audit events, and CSV export.
 - **Search and accessibility:** localized metadata, canonical URLs, `hreflang`, sitemap, robots rules, Schema.org JSON-LD, keyboard navigation, and reduced-motion support.
 
 ## Technology
@@ -58,13 +59,24 @@ Create a Supabase project, then set these server-side environment variables:
 
 - `SUPABASE_URL`: the project's API URL.
 - `SUPABASE_SECRET_KEY`: a Secret API key beginning with `sb_secret_`. Keep it server-only; never use a `NEXT_PUBLIC_` prefix.
+- `SUPABASE_PUBLISHABLE_KEY`: the Supabase Publishable API key used by server-side Auth requests.
+- `ADMIN_EMAILS`: comma-separated email allowlist for manually created, email-verified Supabase Auth users. Never enable public sign-ups for this private workspace.
 - `RATE_LIMIT_HASH_SECRET`: optional dedicated random secret used to HMAC the proxy-provided client IP before rate limiting. If omitted, the Supabase Secret API key is used as the HMAC key.
 
-Apply the SQL migration in [`supabase/migrations/20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql) using the Supabase SQL Editor, or apply it through the Supabase CLI:
+Apply both SQL migrations in order using the Supabase SQL Editor, or apply them through the Supabase CLI:
+
+1. [`20261219000000_create_inquiries.sql`](./supabase/migrations/20261219000000_create_inquiries.sql)
+2. [`20261219010000_create_admin_crm.sql`](./supabase/migrations/20261219010000_create_admin_crm.sql)
+
+The first creates durable inquiry storage. The second adds private CRM workflow fields, admin audit events, and a separate login rate limiter. Apply the migrations before enabling the corresponding features.
 
 ```bash
 supabase db push
 ```
+
+For the admin workspace, create an email-confirmed user manually in Supabase Auth, add that exact email to `ADMIN_EMAILS`, and keep public user sign-ups disabled. The dashboard is available at `/admin`; sign-in is handled by Supabase Auth and protected with HttpOnly, Secure (in production), SameSite=Strict cookies. All CRM reads and writes go through authenticated server routes and restricted database RPC functions.
+
+
 
 The migration creates:
 
