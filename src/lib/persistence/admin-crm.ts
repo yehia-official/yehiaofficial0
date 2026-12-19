@@ -170,3 +170,67 @@ export async function listAdminInquiryEvents(
     p_limit: limit,
   });
 }
+
+
+export type AdminInquiryMessageStatus = "pending" | "sent" | "failed" | "unknown";
+
+export type AdminInquiryMessage = {
+  id: string;
+  request_key: string;
+  inquiry_id: string;
+  actor_email: string;
+  recipient_email: string;
+  subject: string;
+  body: string;
+  status: AdminInquiryMessageStatus;
+  provider_message_id: string | null;
+  failure_code: string | null;
+  created_at: string;
+  sent_at: string | null;
+};
+
+export type PreparedAdminInquiryMessage = AdminInquiryMessage & {
+  request_key: string;
+  reference_code: string;
+  locale: "ar" | "en";
+};
+
+export async function prepareAdminInquiryMessage(input: {
+  inquiryId: string;
+  requestKey: string;
+  actorEmail: string;
+  subject: string;
+  body: string;
+}): Promise<PreparedAdminInquiryMessage> {
+  return callRpc<PreparedAdminInquiryMessage>("admin_prepare_inquiry_message", {
+    p_inquiry_id: input.inquiryId,
+    p_request_key: input.requestKey,
+    p_actor_email: input.actorEmail,
+    p_subject: input.subject,
+    p_body: input.body,
+  });
+}
+
+export async function setAdminInquiryMessageResult(input: {
+  messageId: string;
+  status: Exclude<AdminInquiryMessageStatus, "pending">;
+  providerMessageId?: string | null;
+  failureCode?: string | null;
+}): Promise<Record<string, unknown>> {
+  return callRpc<Record<string, unknown>>("admin_set_inquiry_message_result", {
+    p_message_id: input.messageId,
+    p_status: input.status,
+    p_provider_message_id: input.providerMessageId ?? null,
+    p_failure_code: input.failureCode ?? null,
+  });
+}
+
+export async function listAdminInquiryMessages(
+  inquiryId: string,
+  limit = 30
+): Promise<AdminInquiryMessage[]> {
+  return callRpc<AdminInquiryMessage[]>("admin_list_inquiry_messages", {
+    p_inquiry_id: inquiryId,
+    p_limit: limit,
+  });
+}
