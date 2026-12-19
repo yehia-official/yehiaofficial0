@@ -151,6 +151,36 @@ after update of status on public.inquiry_admin_follow_ups
 for each row
 execute function public.cancel_inactive_follow_up_notifications();
 
+-- Backfill already-active follow-ups created before this migration was
+-- deployed. Future reminders are preserved; already-past reminder windows
+-- are skipped, while overdue notices become due immediately when necessary.
+insert into public.inquiry_automation_notifications (
+  notification_type, inquiry_id, follow_up_id, dedupe_key, scheduled_at
+)
+select
+  'follow_up_reminder',
+  f.inquiry_id,
+  f.id,
+  'follow-up-reminder:' || f.id::text,
+  greatest(clock_timestamp(), f.scheduled_for - interval '30 minutes')
+from public.inquiry_admin_follow_ups as f
+where f.status = 'scheduled'
+  and f.scheduled_for > clock_timestamp()
+on conflict (dedupe_key) do nothing;
+
+insert into public.inquiry_automation_notifications (
+  notification_type, inquiry_id, follow_up_id, dedupe_key, scheduled_at
+)
+select
+  'follow_up_overdue',
+  f.inquiry_id,
+  f.id,
+  'follow-up-overdue:' || f.id::text,
+  greatest(clock_timestamp(), f.scheduled_for + interval '30 minutes')
+from public.inquiry_admin_follow_ups as f
+where f.status = 'scheduled'
+on conflict (dedupe_key) do nothing;
+
 create or replace function public.admin_enqueue_new_inquiry_notification(
   p_reference_code text
 )
