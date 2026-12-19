@@ -51,6 +51,7 @@ export function InquiryFollowUpPanel({
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [migrationRequired, setMigrationRequired] = useState(false);
 
   const copy = useMemo(
     () =>
@@ -74,6 +75,7 @@ export function InquiryFollowUpPanel({
             history: "سجل المتابعات",
             empty: "لا توجد متابعات سابقة.",
             loadError: "تعذّر تحميل سجل المتابعة.",
+            setupRequired: "طبّق ترحيل قاعدة البيانات الرابع لتفعيل المتابعات.",
             saveError: "تعذّر حفظ موعد المتابعة. تحقق من الموعد وحاول مرة أخرى.",
             completeError: "تعذّر إغلاق المتابعة. حدّث القائمة وحاول مرة أخرى.",
             saved: "تم حفظ موعد المتابعة.",
@@ -102,6 +104,7 @@ export function InquiryFollowUpPanel({
             history: "Follow-up history",
             empty: "No previous follow-ups.",
             loadError: "Could not load follow-up history.",
+            setupRequired: "Apply the fourth Supabase migration to enable follow-ups.",
             saveError: "Could not save the follow-up. Check the date and try again.",
             completeError: "Could not complete this follow-up. Refresh and try again.",
             saved: "Follow-up scheduled.",
@@ -128,13 +131,25 @@ export function InquiryFollowUpPanel({
       const response = await fetch(endpoint, { cache: "no-store" });
       const data = (await response.json()) as {
         ok?: boolean;
+        error?: string;
         followUps?: FollowUp[];
       };
 
-      if (!response.ok || !data.ok) throw new Error("load_failed");
+      if (!response.ok || !data.ok) {
+        if (data.error === "follow_up_history_unavailable") {
+          setMigrationRequired(true);
+          throw new Error("migration_required");
+        }
+        throw new Error("load_failed");
+      }
+      setMigrationRequired(false);
       setItems(data.followUps ?? []);
-    } catch {
-      setError(copy.loadError);
+    } catch (cause) {
+      setError(
+        cause instanceof Error && cause.message === "migration_required"
+          ? copy.setupRequired
+          : copy.loadError
+      );
     } finally {
       setLoading(false);
     }
@@ -328,7 +343,7 @@ export function InquiryFollowUpPanel({
 
         <button
           type="submit"
-          disabled={saving || loading}
+          disabled={saving || loading || migrationRequired}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#5E35B1] px-4 py-3 text-xs font-black text-white transition hover:bg-[#4D2A98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? (
