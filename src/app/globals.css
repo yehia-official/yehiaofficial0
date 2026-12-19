@@ -52,6 +52,7 @@
   --color-rose-950: #4A0D2B;
 
   --font-sans-en: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-sans-ar: var(--font-cairo), var(--font-ibm-plex-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-reading-ar: var(--font-ibm-plex-arabic), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
 }
@@ -70,6 +71,18 @@
 
   html[dir="rtl"] body {
     font-family: var(--font-sans-ar);
+  }
+
+  html[dir="ltr"] h1,
+  html[dir="ltr"] h2,
+  html[dir="ltr"] h3 {
+    font-family: var(--font-display);
+  }
+
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3 {
+    font-family: var(--font-cairo), var(--font-ibm-plex-arabic), sans-serif;
   }
 
   html[dir="rtl"] .prose-reading {
@@ -118,8 +131,8 @@
 .bg-grid-paper {
   background-color: #FFFFFF;
   background-image:
-    linear-gradient(rgba(26, 11, 51, 0.055) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, rgba(26, 11, 51, 0.055) 1.5px, transparent 1.5px);
+    linear-gradient(rgba(26, 11, 51, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26, 11, 51, 0.028) 1px, transparent 1px);
   background-size: 76px 76px;
   background-position: center top;
 }
@@ -127,8 +140,8 @@
 .bg-grid-paper-soft {
   background-color: #F7F3FC;
   background-image:
-    linear-gradient(rgba(26, 11, 51, 0.05) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, rgba(26, 11, 51, 0.05) 1.5px, transparent 1.5px);
+    linear-gradient(rgba(26, 11, 51, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26, 11, 51, 0.025) 1px, transparent 1px);
   background-size: 76px 76px;
   background-position: center top;
 }
@@ -208,51 +221,55 @@
 
 /* Poster Boxed Word Highlight */
 .word-box {
-  background-image: linear-gradient(135deg, #7C3AED 0%, #B02C8F 100%);
-  color: #FFFFFF;
-  padding: 0.04em 0.42em 0.16em;
-  display: inline-block;
-  line-height: 1.28;
-  border-radius: 10px;
+  color: inherit;
+  padding: 0 0.04em 0.06em;
+  display: inline;
+  line-height: inherit;
+  border-radius: 0;
+  background-image: linear-gradient(transparent 72%, rgba(124, 58, 237, 0.16) 72%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* Tactile Neo-Editorial Shadow Cards */
 .neo-card {
   background-color: #FFFFFF;
-  border: 2px solid #1A0B33;
-  border-radius: 22px;
-  box-shadow: 6px 6px 0 #1A0B33;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  border: 1px solid rgba(34, 18, 69, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px -26px rgba(26, 11, 51, 0.34);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .neo-card:hover {
-  transform: translate(-2px, -3px);
-  box-shadow: 9px 9px 0 #7C3AED;
+  transform: translateY(-3px);
+  border-color: rgba(124, 58, 237, 0.38);
+  box-shadow: 0 18px 36px -28px rgba(26, 11, 51, 0.38);
 }
 
 .neo-btn-blue {
-  background-image: linear-gradient(135deg, #7C3AED 0%, #B02C8F 100%);
+  background: #7C3AED;
   color: #FFFFFF;
-  border: 2px solid #1A0B33;
-  box-shadow: 4px 4px 0 #1A0B33;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  border: 1px solid #7C3AED;
+  box-shadow: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .neo-btn-blue:hover {
-  filter: brightness(1.1);
-  transform: translate(-1px, -2px);
-  box-shadow: 6px 6px 0 #B02C8F;
+  background: #6428C5;
+  border-color: #6428C5;
+  transform: translateY(-2px);
 }
 
 .neo-btn-ghost {
-  background-color: #FFFFFF;
+  background-color: transparent;
   color: #1A0B33;
-  border: 2px solid #1A0B33;
-  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  border: 1px solid rgba(26, 11, 51, 0.28);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .neo-btn-ghost:hover {
   background-color: #1A0B33;
+  border-color: #1A0B33;
   color: #FFFFFF;
   transform: translateY(-2px);
 }
@@ -273,8 +290,8 @@
 /* Outlined giant stroke numbers */
 .stroke-num {
   color: transparent;
-  -webkit-text-stroke: 2px #D9CDEE;
-  transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease, transform 0.3s ease;
+  -webkit-text-stroke: 1px #C8BBD9;
+  transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
 }
 
 .group:hover .stroke-num {
@@ -329,4 +346,52 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* Editorial system: fewer ornaments, clearer rhythm, a stronger type-led hierarchy. */
+.hero-display {
+  max-width: 12ch;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5.7rem);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+  text-wrap: balance;
+}
+
+.hero-emphasis {
+  color: #7C3AED;
+}
+
+.hero-kicker {
+  color: #766987;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .hero-display {
+    font-size: clamp(2.75rem, 12vw, 4rem);
+    letter-spacing: -0.065em;
+    line-height: 1.02;
+  }
+
+  html[dir="rtl"] .hero-display {
+    font-size: clamp(2.45rem, 10.5vw, 3.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+  }
+}
+
+html[dir="rtl"] .hero-display {
+  max-width: 13ch;
+  font-family: var(--font-cairo), var(--font-ibm-plex-arabic), sans-serif;
+  font-size: clamp(2.55rem, 5.2vw, 4.8rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
 }
