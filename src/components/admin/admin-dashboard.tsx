@@ -1003,6 +1003,7 @@ export function AdminDashboard() {
                   </div>
 
                   <InquiryReplyPanel
+                    key={selected.id}
                     inquiryId={selected.id}
                     referenceCode={selected.reference_code}
                     recipient={getEmail(selected)}
