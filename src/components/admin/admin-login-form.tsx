@@ -31,6 +31,11 @@ export function AdminLoginForm() {
   }, [router]);
 
   const isArabic = language === "ar";
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+  }, [language, isArabic]);
   const copy = isArabic
     ? {
         eyebrow: "مساحة خاصة وآمنة",
