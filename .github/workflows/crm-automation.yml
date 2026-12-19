@@ -1,0 +1,41 @@
+name: CRM Automation
+
+on:
+  schedule:
+    # Stagger away from the top of the hour to reduce GitHub scheduler contention.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-automation
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Dispatch due CRM notifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate scheduler secret
+        env:
+          AUTOMATION_CRON_SECRET: ${{ secrets.AUTOMATION_CRON_SECRET }}
+        run: |
+          if [ -z "$AUTOMATION_CRON_SECRET" ]; then
+            echo "::error::Add AUTOMATION_CRON_SECRET to GitHub Actions repository secrets."
+            exit 1
+          fi
+
+      - name: Invoke production automation worker
+        env:
+          AUTOMATION_CRON_SECRET: ${{ secrets.AUTOMATION_CRON_SECRET }}
+          SITE_URL: https://yehiaofficial0.vercel.app
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --retry 2 --retry-all-errors --retry-delay 2 --max-time 90 \
+            --request POST "$SITE_URL/api/cron/automation" \
+            --header "Authorization: Bearer $AUTOMATION_CRON_SECRET" \
+            --header "Content-Type: application/json" \
+            --data '{"source":"github-actions"}'
