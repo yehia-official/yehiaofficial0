@@ -176,6 +176,7 @@ export type AdminInquiryMessageStatus = "pending" | "sent" | "failed" | "unknown
 
 export type AdminInquiryMessage = {
   id: string;
+  request_key: string;
   inquiry_id: string;
   actor_email: string;
   recipient_email: string;
