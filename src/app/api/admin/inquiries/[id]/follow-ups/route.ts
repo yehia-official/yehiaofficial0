@@ -248,16 +248,17 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   try {
-    const followUp = await completeAdminInquiryFollowUp({
-      followUpId: parsed.data.followUpId,
-      actorEmail: auth.user.email,
-    });
-
-    if (followUp.inquiry_id !== parsedId.data) {
+    const existingFollowUps = await listAdminInquiryFollowUps(parsedId.data, 100);
+    if (!existingFollowUps.some((item) => item.id === parsed.data.followUpId)) {
       return auth.apply(
         jsonResponse({ ok: false, error: "follow_up_not_found" }, 404)
       );
     }
+
+    const followUp = await completeAdminInquiryFollowUp({
+      followUpId: parsed.data.followUpId,
+      actorEmail: auth.user.email,
+    });
 
     const followUps = await listAdminInquiryFollowUps(parsedId.data, 30);
     return auth.apply(jsonResponse({ ok: true, followUp, followUps }));
