@@ -51,7 +51,7 @@ export function InquiryReplyPanel({
 }: Props) {
   const router = useRouter();
   const [messages, setMessages] = useState<InquiryMessage[]>([]);
-  const [configured, setConfigured] = useState(false);
+  const [configured, setConfigured] = useState<boolean | null>(null);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState("");
   const [templateId, setTemplateId] = useState("");
@@ -158,6 +158,7 @@ export function InquiryReplyPanel({
         loading: "جارٍ تحميل سجل الرسائل...",
         unavailable: "تعذّر تحميل سجل الرسائل.",
         notConfigured: "إرسال الردود غير مفعّل. أضف RESEND_API_KEY وRESEND_FROM_EMAIL بعد التحقق من نطاق الإرسال.",
+        recipientMissing: "لا يوجد بريد إلكتروني صالح مرتبط بهذا الطلب؛ لا يمكن إرسال رد.",
         missing: "أدخل عنواناً ونصاً للرسالة.",
         success: "قبل مزود البريد الرسالة. هذا لا يؤكد وصولها إلى صندوق الوارد.",
         pending: "نتيجة الإرسال غير مؤكدة. أعد المحاولة بنفس المحتوى لتجنب رسالة مكررة.",
@@ -186,6 +187,7 @@ export function InquiryReplyPanel({
         loading: "Loading message history...",
         unavailable: "Could not load message history.",
         notConfigured: "Reply sending is disabled. Configure RESEND_API_KEY and RESEND_FROM_EMAIL with a verified sending domain.",
+        recipientMissing: "This inquiry does not have a valid email address, so a reply cannot be sent.",
         missing: "Add a subject and message before sending.",
         success: "The email provider accepted the message. This does not confirm inbox delivery.",
         pending: "The send result is uncertain. Retry with the same content to avoid a duplicate email.",
@@ -360,10 +362,19 @@ export function InquiryReplyPanel({
         <p className="mt-1 break-all text-xs font-bold text-[#4C3D63]">{recipient || "—"}</p>
       </div>
 
-      {!configured ? (
+      {configured === null ? (
+        <div role="status" className="mt-3 rounded-xl bg-[#F8F6FC] p-3 text-[11px] leading-5 text-[#75668D]">
+          {historyLoading ? copy.loading : copy.unavailable}
+        </div>
+      ) : !configured ? (
         <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">
           <AlertCircle size={15} className="mt-0.5 shrink-0" />
           <span>{copy.notConfigured}</span>
+        </div>
+      ) : !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient) ? (
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
+          <span>{copy.recipientMissing}</span>
         </div>
       ) : (
         <>
