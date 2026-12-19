@@ -48,6 +48,7 @@ This is more than a static portfolio. It combines public-facing educational cont
 The admin workspace at \`/admin\` supports the work behind the public experience:
 
 - **Inquiry CRM:** search, filters, workflow status, priority, internal notes, and audit events.
+- **Follow-up pipeline:** schedule the next customer touchpoint, track overdue and upcoming follow-ups, complete or reschedule reminders, and keep a per-inquiry history.
 - **Access control:** Supabase Auth sign-in restricted to an explicit administrator email allowlist.
 - **Customer communication:** bilingual Arabic and English replies, editable response templates, and a private message timeline per inquiry.
 - **Reliable sending:** stable Resend idempotency keys for retries and clear handling of uncertain provider responses.
@@ -145,6 +146,7 @@ Apply the SQL migrations in this exact order using the Supabase SQL Editor or th
 1. [\`20261219000000_create_inquiries.sql\`](./supabase/migrations/20261219000000_create_inquiries.sql) — durable inquiry storage and shared public-form rate limiting.
 2. [\`20261219010000_create_admin_crm.sql\`](./supabase/migrations/20261219010000_create_admin_crm.sql) — CRM workflow fields, internal notes, audit events, admin-login rate limiting, and server-only RPC functions.
 3. [\`20261219020000_create_admin_messaging.sql\`](./supabase/migrations/20261219020000_create_admin_messaging.sql) — private outbound-message history and service-role-only RPC functions for message preparation, provider-result recording, and history retrieval.
+4. [\`20261219030000_create_admin_follow_ups.sql\`](./supabase/migrations/20261219030000_create_admin_follow_ups.sql) — private follow-up scheduling, rescheduling history, completion tracking, and overdue / next-24-hour CRM indicators.
 
 When the Supabase CLI is linked to the intended project, the migrations can be applied with:
 
@@ -157,7 +159,7 @@ supabase db push
 1. Create the administrator account manually in Supabase Auth and confirm its email.
 2. Add the exact verified email address to \`ADMIN_EMAILS\`.
 3. Disable public sign-ups in Supabase Auth.
-4. Deploy the required environment variables and all three migrations before sharing the admin URL.
+4. Deploy the required environment variables and all four migrations before sharing the admin URL.
 
 Do not create a public admin-registration route. The CRM accepts only authenticated users whose email addresses are in the configured allowlist.
 
@@ -183,11 +185,12 @@ Security controls are part of the application design, not a substitute for caref
 
 - **Server-only credentials:** the Supabase Secret API key is used only in server-side code.
 - **Restricted administrator access:** Supabase Auth sessions are verified on the server, and access is limited by \`ADMIN_EMAILS\`.
-- **Private data operations:** CRM records and outbound-message history are accessed through authenticated server routes and restricted database RPC functions. Direct access to private messaging tables is revoked.
+- **Private data operations:** CRM records, outbound-message history, and follow-up schedules are accessed through authenticated server routes and restricted database RPC functions. Direct access to private messaging and follow-up tables is revoked.
+- **Auditable follow-ups:** each inquiry has at most one active scheduled follow-up. Rescheduling preserves the previous entry as history, while completion records the administrator and timestamp.
 - **Request validation:** server routes validate incoming data, enforce payload limits, and use same-origin checks where applicable.
 - **Abuse controls:** public form submissions use a honeypot and shared Postgres-backed rate limiting. Raw client IP addresses are not stored; a keyed HMAC is used for rate-limit identifiers.
 - **Safer email retries:** outbound replies use stable provider idempotency keys. Uncertain outcomes are represented explicitly rather than silently treated as successful delivery.
-- **Data minimization:** inquiry and message records contain personal contact details, message content, and administrator identity. Restrict access, define a retention period appropriate to your obligations, and remove records when they are no longer needed.
+- **Data minimization:** inquiry, message, and follow-up records contain personal contact details, message content, scheduled dates, internal notes, and administrator identity. Restrict access, define a retention period appropriate to your obligations, and remove records when they are no longer needed.
 
 Read the [Security Policy](./SECURITY.md) for vulnerability reporting instructions. The privacy notice in the application is informational and should receive a jurisdiction-specific legal review before production use.
 
@@ -221,11 +224,11 @@ CodeQL analyzes JavaScript and TypeScript on pushes, pull requests, and a weekly
 
 1. Import the repository into Vercel or another compatible Next.js hosting provider.
 2. Configure the production environment variables listed above.
-3. Apply all three Supabase migrations before enabling inquiry forms or the CRM.
+3. Apply all four Supabase migrations before enabling inquiry forms or the CRM.
 4. Create an email-confirmed administrator, add the address to \`ADMIN_EMAILS\`, and disable public sign-ups.
 5. Configure Resend and verify the sender domain if email functionality is required.
 6. Deploy and submit a test contact request and an institutional inquiry.
-7. Sign in at \`/admin\`, verify that an unapproved account is rejected, update a test inquiry, send a reply to an address you control, confirm the message history, and test CSV export.
+7. Sign in at \`/admin\`, verify that an unapproved account is rejected, update a test inquiry, schedule and complete a test follow-up, send a reply to an address you control, confirm both histories, and test CSV export.
 8. Verify inbox delivery using the provider's delivery logs. A successful API response alone confirms provider acceptance, not inbox delivery.
 
 The public forms remain unavailable until durable storage is configured. The CRM remains unavailable until Supabase Auth, the administrator allowlist, the server-side secret key, and all database migrations are configured.
