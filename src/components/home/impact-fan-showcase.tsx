@@ -20,12 +20,11 @@ type ImpactFanShowcaseProps = {
   projects: SelectedProject[];
 };
 
-const FAN_ANGLES = [-4.5, -1.5, 1.5, 4.5];
 const PROJECT_THEMES = [
-  "bg-[#7C3AED] text-white border-white",
-  "bg-white text-[#1A0B33] border-[#7C3AED]",
-  "bg-[#221245] text-white border-[#C4B5FD]",
-  "bg-white text-[#1A0B33] border-[#1A0B33]",
+  "bg-white/[0.045] text-white border-white/15",
+  "bg-white/[0.045] text-white border-white/15",
+  "bg-white/[0.045] text-white border-white/15",
+  "bg-white/[0.045] text-white border-white/15",
 ];
 
 export function ImpactFanShowcase({
@@ -84,11 +83,9 @@ export function ImpactFanShowcase({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {projects.map((proj, idx) => {
               const isFocused = focusedProject === proj.id;
-              const defaultRotate = prefersReducedMotion
-                ? 0
-                : FAN_ANGLES[idx % FAN_ANGLES.length];
+              const defaultRotate = 0;
               const themeClass = PROJECT_THEMES[idx % PROJECT_THEMES.length];
-              const isLightCard = idx === 1 || idx === 3;
+              const isLightCard = false;
 
               return (
                 <motion.div
@@ -107,15 +104,15 @@ export function ImpactFanShowcase({
                     prefersReducedMotion
                       ? undefined
                       : {
-                          y: -14,
+                          y: -4,
                           rotate: 0,
-                          scale: 1.04,
-                          zIndex: 30,
+                          scale: 1.01,
+                          zIndex: 2,
                         }
                   }
                   viewport={{ once: true }}
                   transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                  className={`relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[26px] border-[3px] p-6 shadow-[0_24px_48px_-18px_rgba(0,0,0,0.65)] ${themeClass}`}
+                  className={`relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-2xl border p-6 shadow-[0_18px_40px_-34px_rgba(0,0,0,0.65)] ${themeClass}`}
                 >
                   <span
                     aria-hidden="true"
