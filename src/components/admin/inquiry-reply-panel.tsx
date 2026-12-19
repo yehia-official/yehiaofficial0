@@ -231,14 +231,12 @@ export function InquiryReplyPanel({
   }, [copy.unavailable, inquiryId, router]);
 
   useEffect(() => {
-    setMessages([]);
-    setSubject("Re: " + referenceCode);
-    setBody("");
-    setTemplateId("");
-    setFeedback(null);
-    requestKeyRef.current = null;
-    void loadHistory();
-  }, [inquiryId, referenceCode, loadHistory]);
+    const timer = window.setTimeout(() => {
+      void loadHistory();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [loadHistory]);
 
   const selectTemplate = (id: string) => {
     const selected = templates.find((item) => item.id === id);
